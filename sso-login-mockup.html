@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashParking SSO — Interactive Prototype v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:#1a1a2e;color:#111827;margin:0;padding:0;overflow:hidden;height:100vh;width:100vw;}
+
+:root{
+  --brand:#3355CC;--brand-h:#2644B8;--brand-p:#1C35A0;
+  --text-1:#111827;--text-2:#4B5563;--text-3:#9CA3AF;
+  --text-link:#3355CC;--border:#E5E7EB;--border-focus:#3355CC;
+  --surf:#FFFFFF;--surf-2:#F9FAFB;
+  --r:10px;--r-sm:6px;
+  --sh:0 2px 8px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04);
+  --sh-lg:0 20px 60px rgba(0,0,0,.22),0 4px 16px rgba(0,0,0,.12);
+}
+
+/* ── Toolbar ── */
+.tb{background:#0d1117;height:46px;display:flex;align-items:center;padding:0 18px;gap:0;border-bottom:1px solid #1a2035;flex-shrink:0;}
+.tb-brand{display:flex;align-items:center;gap:7px;margin-right:16px;}
+.tb-bmark{width:24px;height:24px;border-radius:5px;background:var(--brand);display:flex;align-items:center;justify-content:center;}
+.tb-bmark svg{width:13px;height:13px;fill:white;}
+.tb-bname{font-size:12px;font-weight:700;color:#f9fafb;letter-spacing:-.01em;}
+.tb-sep{width:1px;height:18px;background:#1a2035;margin:0 12px;}
+.tb-lbl{font-size:11px;color:#374151;font-weight:500;margin-right:14px;}
+.tabs{display:flex;flex:1;overflow-x:auto;}
+.tab{height:46px;padding:0 14px;border:none;background:none;font-size:12px;font-weight:500;color:#4B5563;cursor:pointer;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent;transition:color .14s,border-color .14s;white-space:nowrap;font-family:inherit;flex-shrink:0;}
+.tab:hover{color:#9CA3AF;}
+.tab.on{color:#f9fafb;border-bottom-color:var(--brand);}
+.tab .n{width:16px;height:16px;border-radius:50%;background:#1a2035;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#6B7280;}
+.tab.on .n{background:var(--brand);color:#fff;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px;padding-left:12px;}
+.tb-reset{display:flex;align-items:center;gap:5px;padding:4px 10px;background:none;border:1px solid #1f2d4a;border-radius:20px;font-size:10px;font-weight:600;color:#4B5563;cursor:pointer;font-family:inherit;letter-spacing:.03em;transition:background .12s,color .12s,border-color .12s;}
+.tb-reset:hover{background:#1a2035;color:#9CA3AF;border-color:#2d3f60;}
+.tb-reset:active{background:#1C35A0;color:#fff;border-color:#1C35A0;}
+.tb-reset svg{width:10px;height:10px;flex-shrink:0;}
+.tb-poc{font-size:10px;font-weight:600;background:#1a2035;color:#6B7280;padding:3px 8px;border-radius:20px;letter-spacing:.04em;text-transform:uppercase;}
+
+/* ── Main ── */
+.main{position:fixed;inset:0;overflow:hidden;background:#1a1a2e;}
+
+/* ── Annotation ── */
+.ann{display:none;}
+.ann-lbl{display:none;}
+.pill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;}
+.pc{background:#1a3a5c;color:#60a5fa;}.pr{background:#0f3a1a;color:#4ade80;}
+.pu{background:#2a1a4a;color:#a78bfa;}.pb{background:#4a1a1a;color:#fca5a5;}
+.ann-txt{font-size:11px;color:#4B5563;flex:1;min-width:180px;}
+
+/* ── Flow breadcrumb ── */
+
+
+
+.flow-step
+
+
+/* ── Screen ── */
+
+
+.state{display:none;}
+.state.on{display:block;}
+
+/* ── Device frame ── */
+.screen{display:none;position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:hidden;}
+.screen.on{display:block;z-index:10;pointer-events:auto;}
+.df{border-radius:0;overflow:hidden;position:relative;transform-origin:center center;flex-shrink:0;}
+.df-bar{display:none;}
+.df-dot{width:8px;height:8px;border-radius:50%;}
+.df-url{flex:1;background:#0d1117;border-radius:4px;padding:3px 10px;font-size:11px;color:#4B5563;margin:0 8px;font-family:monospace;}
+.df-lbl{font-size:10px;color:#374151;font-weight:600;letter-spacing:.05em;text-transform:uppercase;}
+
+/* ══════════════════════════════
+   HUB SCREEN — Figma node 190:1299
+══════════════════════════════ */
+.hub-wrap{background:#fff;min-height:600px;display:flex;align-items:stretch;}
+.hub-left{width:61%;flex-shrink:0;padding:80px 6.9% 80px 6.9%;display:flex;flex-direction:column;justify-content:space-between;gap:0;}
+.hub-header{display:flex;flex-direction:column;gap:80px;}
+.hub-flash-logo{height:32px;width:auto;display:block;}
+.hub-greeting{display:flex;flex-direction:column;gap:16px;}
+.hub-title{font-family:'Overpass',sans-serif;font-weight:800;font-size:38px;line-height:46px;color:#121212;letter-spacing:-.01em;}
+.hub-sub-link{font-family:'Overpass',sans-serif;font-weight:600;font-size:15px;color:#3257c8;text-decoration:underline;text-underline-offset:2px;cursor:pointer;background:none;border:none;padding:0;line-height:20px;}
+.hub-sub-link:hover{opacity:.8;}
+.portal-grid{display:flex;flex-direction:column;gap:16px;margin-top:80px;}
+.portal-row{display:flex;gap:16px;}
+.portal-card{
+  flex:1;height:112px;background:#f4f5f8;border-radius:12px;
+  padding:16px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:none;
+  transition:background .15s,box-shadow .15s,transform .1s;
+  position:relative;overflow:hidden;
+}
+.portal-card:hover{background:#eceef3;box-shadow:0 4px 16px rgba(0,0,0,.08);transform:translateY(-1px);}
+.portal-card:active{transform:translateY(0);}
+.portal-card-spacer{flex:1;height:112px;}
+/* Logo sizing inside cards */
+.portal-card .logo-single{height:22px;width:auto;max-width:140px;object-fit:contain;display:block;}
+.portal-card .logo-md{max-height:31px;max-width:150px;width:auto;height:auto;object-fit:contain;display:block;}
+.portal-card .logo-lg{max-height:48px;max-width:180px;width:auto;height:auto;object-fit:contain;display:block;}
+/* ParkWhiz composite logo */
+.parkwhiz-wrap{position:relative;width:140px;height:31px;flex-shrink:0;}
+.parkwhiz-wrap img.pw-bm{position:absolute;top:0;left:0;height:30px;width:auto;}
+.parkwhiz-wrap img.pw-lt{position:absolute;top:4px;left:22%;height:22px;width:auto;}
+/* Flash Vision / Enforcement inline logos */
+.flash-product-logo{display:flex;align-items:center;gap:6px;}
+.flash-product-logo img{height:16px;width:auto;}
+.flash-product-logo .product-name{font-size:10px;font-family:'Inter',sans-serif;color:#8c8c8c;font-weight:400;white-space:nowrap;}
+.flash-enforcement-logo{display:flex;align-items:center;gap:4px;}
+.flash-enforcement-logo img.fl{height:16px;width:auto;}
+.flash-enforcement-logo img.en{height:10px;width:auto;}
+/* Right hero */
+.hub-right{flex:1;position:relative;overflow:hidden;min-height:600px;}
+.hub-right img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;}
+
+/* ══════════════════════════════
+   FLASH DESIGN SYSTEM — Login / Auth screens
+══════════════════════════════ */
+.flash-bg{
+  min-height:600px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;padding:40px 24px;
+  background:linear-gradient(135deg,#08111f 0%,#0d1a30 35%,#0a1020 70%,#060c16 100%);
+}
+.flash-bg::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(108deg,transparent 28%,rgba(0,80,255,.14) 28.4%,rgba(0,80,255,.06) 29%,transparent 29.6%),
+    linear-gradient(108deg,transparent 32%,rgba(255,40,100,.10) 32.4%,rgba(255,40,100,.05) 33%,transparent 33.6%),
+    linear-gradient(115deg,transparent 60%,rgba(200,80,30,.10) 60.5%,transparent 61%),
+    linear-gradient(100deg,transparent 15%,rgba(0,200,255,.06) 15.5%,transparent 16.5%),
+    linear-gradient(100deg,transparent 75%,rgba(255,50,80,.08) 75.5%,transparent 76.5%);
+}
+.flash-bg::after{content:'';position:absolute;bottom:0;left:0;right:0;height:35%;background:linear-gradient(to top,rgba(0,0,0,.55),transparent);pointer-events:none;}
+.flash-copy{position:absolute;bottom:14px;right:18px;font-size:11px;color:rgba(255,255,255,.3);z-index:5;}
+
+/* Login card */
+.lc{background:#fff;border-radius:14px;width:100%;max-width:380px;box-shadow:var(--sh-lg);padding:36px 36px 28px;position:relative;z-index:2;}
+
+/* FLASH wordmark */
+.wm{font-size:26px;font-weight:900;letter-spacing:.14em;color:#111827;display:flex;align-items:center;text-transform:uppercase;}
+.lt{display:inline-flex;align-items:center;justify-content:center;margin:0 1px;}
+
+/* IdP buttons */
+.idp{width:100%;display:flex;align-items:center;gap:12px;padding:11px 16px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:#fff;cursor:pointer;font-size:14px;font-weight:500;color:var(--text-1);margin-bottom:10px;transition:background .12s,border-color .12s;font-family:inherit;}
+.idp:hover{background:var(--surf-2);border-color:#D1D5DB;}
+.idp-icon{width:20px;height:20px;flex-shrink:0;}
+
+/* Divider */
+.div{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--text-3);margin:14px 0;}
+.div::before,.div::after{content:'';flex:1;border-top:1px solid var(--border);}
+
+/* Field */
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.fld-l{font-size:14px;font-weight:500;color:var(--text-1);}
+.fld-i{width:100%;padding:10px 14px;font-size:14px;color:var(--text-1);background:#fff;border:1.5px solid var(--border);border-radius:var(--r-sm);outline:none;transition:border-color .12s,box-shadow .12s;font-family:inherit;}
+.fld-i:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(51,85,204,.12);}
+
+/* Buttons */
+.btn-p{width:100%;padding:12px;background:var(--brand);color:#fff;border:none;border-radius:var(--r-sm);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .12s;}
+.btn-p:hover{background:var(--brand-h);}
+.btn-p:disabled{opacity:.4;cursor:not-allowed;}
+.btn-p-pill{padding:11px 32px;background:var(--brand);color:#fff;border:none;border-radius:100px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .12s,transform .1s;}
+.btn-p-pill:hover{background:var(--brand-h);}
+.btn-p-pill:active{transform:scale(.98);}
+.btn-dec{padding:10px 20px;background:#fff;color:var(--text-1);border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .12s;}
+.btn-dec:hover{background:var(--surf-2);}
+.btn-acc{padding:10px 22px;background:var(--brand);color:#fff;border:none;border-radius:var(--r-sm);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .12s;}
+.btn-acc:hover{background:var(--brand-h);}
+.btn-acc:disabled{opacity:.4;cursor:not-allowed;}
+.lnk{background:none;border:none;color:var(--text-link);font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline;padding:0;}
+.lnk:hover{color:var(--brand-h);}
+
+/* ── Google picker ── */
+.goog-bg{min-height:600px;background:#EEF0FB;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;position:relative;}
+.goog-footer{position:absolute;bottom:0;left:0;right:0;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#5F6368;}
+.goog-footer-links{display:flex;gap:16px;}
+.goog-footer-links a{color:#5F6368;text-decoration:none;font-size:12px;}
+.goog-card{background:#fff;border-radius:28px;width:100%;max-width:448px;box-shadow:0 2px 10px rgba(0,0,0,.12);overflow:hidden;}
+.goog-head{padding:40px 40px 0;}
+.goog-head h1{font-size:24px;font-weight:400;color:#202124;font-family:'Google Sans',Arial,sans-serif;margin-top:12px;}
+.goog-accounts{margin-top:20px;}
+.goog-acct{display:flex;align-items:center;gap:14px;padding:14px 40px;cursor:pointer;border-top:1px solid #E8EAED;transition:background .1s;}
+.goog-acct:hover{background:#F8F9FA;}
+.goog-avatar-ph{width:36px;height:36px;border-radius:50%;background:#8AB4F8;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:500;flex-shrink:0;}
+.goog-acct-body{flex:1;}
+.goog-acct-name{font-size:14px;color:#202124;font-family:'Google Sans',Arial,sans-serif;}
+.goog-acct-email{font-size:12px;color:#5F6368;font-family:'Google Sans',Arial,sans-serif;}
+.goog-acct-status{font-size:12px;color:#5F6368;font-family:'Google Sans',Arial,sans-serif;}
+.goog-action{display:flex;align-items:center;gap:14px;padding:14px 40px;cursor:pointer;border-top:1px solid #E8EAED;transition:background .1s;}
+.goog-action:hover{background:#F8F9FA;}
+.goog-action-icon{width:36px;height:36px;border-radius:50%;background:#F1F3F4;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.goog-action-label{font-size:14px;color:#202124;font-family:'Google Sans',Arial,sans-serif;}
+
+/* ── T&C ── */
+.tnc-wrap{min-height:600px;background:var(--surf-2);display:flex;align-items:flex-start;justify-content:center;padding:32px 20px;}
+.tnc-card{background:#fff;border-radius:10px;width:100%;max-width:560px;box-shadow:var(--sh);border:1px solid #E0E3E8;overflow:hidden;}
+.tnc-head{padding:24px 24px 20px;}
+.tnc-title{font-size:18px;font-weight:700;color:var(--text-1);margin-bottom:8px;}
+.tnc-product{font-size:13px;color:var(--text-2);margin-bottom:6px;}
+.tnc-date{font-size:12px;color:var(--text-3);}
+.tnc-body{padding:20px 24px;height:220px;overflow-y:auto;font-size:13px;color:var(--text-2);line-height:1.75;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.tnc-body::-webkit-scrollbar{width:4px;}
+.tnc-body::-webkit-scrollbar-thumb{background:#D1D5DB;border-radius:2px;}
+.tnc-body h3{font-size:13px;font-weight:700;color:var(--text-1);margin:0 0 6px;}
+.tnc-body p{margin-bottom:14px;}
+.tnc-foot{padding:18px 24px;}
+
+/* Checkbox */
+.cb{width:16px;height:16px;border-radius:3px;border:1.5px solid #9CA3AF;background:#fff;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s;}
+.cb:hover{border-color:var(--brand);}
+.cb.on{background:var(--brand);border-color:var(--brand);}
+.cb.on::after{content:'';width:8px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);display:block;}
+.cb-lbl{font-size:13px;color:var(--text-2);line-height:1.6;}
+.cb-lbl a{color:var(--text-link);}
+.tnc-actions{display:flex;gap:10px;justify-content:flex-end;}
+.scroll-prompt{font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:6px;margin-bottom:14px;}
+.scroll-prompt::before{content:'↕';font-size:12px;}
+.tnc-cb-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:18px;}
+
+/* ═══════════════════════════════════════════
+   MODAL SYSTEM
+═══════════════════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;opacity:0;pointer-events:none;transition:opacity .22s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-card{background:#fff;border-radius:16px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.25),0 4px 16px rgba(0,0,0,.12);position:relative;transform:scale(.96) translateY(8px);transition:transform .22s,opacity .22s;}
+.modal-overlay.open .modal-card{transform:scale(1) translateY(0);}
+.modal-x{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:16px;transition:background .12s;}
+.modal-x:hover{background:var(--surf-2);color:var(--text-1);}
+
+/* ── Access Denied modal ── */
+.modal-denied{max-width:380px;padding:36px 32px 32px;text-align:center;}
+.denied-art{width:120px;height:120px;border-radius:50%;background:#FEE2E2;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;position:relative;}
+.denied-shackle{width:44px;height:30px;border:7px solid #111827;border-bottom:none;border-radius:22px 22px 0 0;}
+.denied-body-lock{width:60px;height:46px;background:#E8441A;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-top:-4px;}
+.denied-title{font-size:20px;font-weight:800;color:var(--text-1);margin-bottom:10px;}
+.denied-desc{font-size:14px;color:var(--text-2);line-height:1.65;margin-bottom:24px;max-width:280px;margin-left:auto;margin-right:auto;}
+
+/* ── Account Support modal ── */
+.modal-support{max-width:440px;padding:0;overflow:hidden;}
+.support-head{padding:18px 20px 14px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.support-head-title{font-size:16px;font-weight:700;color:var(--text-1);}
+.support-body{padding:20px 20px 0;}
+.support-h2{font-size:20px;font-weight:800;color:var(--text-1);margin-bottom:4px;}
+.support-sub{font-size:13px;color:var(--text-2);margin-bottom:16px;}
+.radio-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--r-sm);cursor:pointer;margin-bottom:8px;transition:background .12s,border-color .12s;font-size:14px;color:var(--text-1);}
+.radio-opt:hover{background:var(--surf-2);}
+.radio-opt.selected{border-color:var(--brand);background:#EEF2FF;}
+.radio-circle{width:18px;height:18px;border-radius:50%;border:1.5px solid #9CA3AF;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .12s;}
+.radio-opt.selected .radio-circle{border-color:var(--brand);border-width:5px;background:#fff;}
+.support-foot{padding:14px 20px 18px;display:flex;align-items:center;gap:10px;}
+.support-input{flex:1;padding:9px 12px;font-size:14px;border:1.5px solid var(--border);border-radius:var(--r-sm);outline:none;font-family:inherit;}
+.support-input:focus{border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(51,85,204,.12);}
+.btn-agree{padding:10px 22px;background:var(--brand);color:#fff;border:none;border-radius:var(--r-sm);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:background .12s;}
+.btn-agree:hover{background:var(--brand-h);}
+
+/* ── Portal ── */
+.portal-topbar{height:52px;background:#fff;border-bottom:1.5px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:14px;}
+.portal-sidenav{width:196px;background:#FAFAFA;border-right:1.5px solid var(--border);padding:8px 0;flex-shrink:0;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;margin:0 6px 2px;font-size:13px;color:var(--text-2);cursor:pointer;transition:background .12s;}
+.nav-item:hover{background:#F3F4F6;}
+.nav-item.act{background:#EEF2FF;color:var(--brand);font-weight:600;}
+.nav-icon{width:15px;height:15px;opacity:.5;}
+.nav-item.act .nav-icon{opacity:1;}
+.portal-content{flex:1;overflow-y:auto;padding:22px;}
+
+/* ── Banner ── */
+.banner{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:var(--r);border:1.5px solid;margin-bottom:16px;}
+.banner-icon{width:17px;height:17px;flex-shrink:0;margin-top:1px;}
+.banner-body{flex:1;}
+.banner-title{font-size:14px;font-weight:700;margin-bottom:2px;}
+.banner-desc{font-size:13px;line-height:1.5;}
+.banner-x{background:none;border:none;cursor:pointer;opacity:.5;font-size:13px;padding:0;line-height:1;flex-shrink:0;}
+.banner-x:hover{opacity:1;}
+.banner.ok{background:#F0FDF4;border-color:#BBF7D0;color:#065F46;}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.stat{background:#fff;border:1.5px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.stat-l{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.stat-v{font-size:22px;font-weight:800;color:var(--text-1);}
+.stat-s{font-size:11px;color:var(--text-3);margin-top:2px;}
+
+/* Avatar */
+.avatar{width:30px;height:30px;border-radius:50%;background:#EEF2FF;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--brand);}
+
+/* Recover password */
+.rp-links{display:flex;justify-content:space-between;margin-top:14px;}
+.rp-fine{font-size:12px;color:var(--text-3);margin-top:20px;}
+
+/* Toast */
+.fmsg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;font-size:12px;font-weight:500;padding:8px 16px;border-radius:20px;z-index:1000;box-shadow:0 4px 16px rgba(0,0,0,.2);pointer-events:none;opacity:0;transition:opacity .22s;white-space:nowrap;}
+.fmsg.on{opacity:1;}
+
+/* Util */
+.mt4{margin-top:4px;}.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt14{margin-top:14px;}.mt16{margin-top:16px;}.mt20{margin-top:20px;}
+.mb4{margin-bottom:4px;}.mb8{margin-bottom:8px;}.mb12{margin-bottom:12px;}.mb14{margin-bottom:14px;}.mb16{margin-bottom:16px;}
+.row{display:flex;align-items:center;}.between{justify-content:space-between;}.center{justify-content:center;}
+.g8{gap:8px;}.g12{gap:12px;}.g16{gap:16px;}
+.f1{flex:1;}.tc{text-align:center;}
+
+to{opacity:1;transform:scale(1);}}
+
+/* Floating prototype HUD */
+#fp-hud{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;background:rgba(10,10,22,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);border-radius:40px;padding:10px 10px 10px 20px;font-family:'Overpass',sans-serif;pointer-events:auto;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#fp-hud .hud-dot{width:7px;height:7px;border-radius:50%;background:#3257c8;flex-shrink:0;box-shadow:0 0 6px #3257c8;}
+#fp-hud .hud-label{font-size:12px;font-weight:600;color:rgba(255,255,255,.6);letter-spacing:.05em;text-transform:uppercase;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#fp-hud .hud-divider{width:1px;height:18px;background:rgba(255,255,255,.12);flex-shrink:0;}
+#fp-hud .hud-restart{display:flex;align-items:center;gap:7px;background:#3257c8;border:none;color:#fff;font-size:13px;font-weight:700;letter-spacing:.02em;padding:8px 18px;border-radius:32px;cursor:pointer;font-family:'Overpass',sans-serif;transition:background .15s,transform .1s;white-space:nowrap;}
+#fp-hud .hud-restart:hover{background:#2647b0;transform:scale(1.03);}
+#fp-hud .hud-restart:active{transform:scale(.97);}
+#fp-hud .hud-restart svg{flex-shrink:0;}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════
+     GLOBAL MODAL OVERLAYS
+═══════════════════════════ -->
+
+<!-- T&C Modal -->
+<div class="modal-overlay" id="modal-tnc">
+  <div class="modal-card" style="max-width:520px;padding:0;overflow:hidden;">
+    <div style="padding:20px 24px 16px;border-bottom:1.5px solid var(--border);display:flex;align-items:center;gap:14px;">
+      <div class="wm" style="font-size:18px;letter-spacing:.12em;">FL<span class="lt"><svg width="13" height="17" viewBox="0 0 20 26"><path d="M12 1L2 15h8l-2 10L18 11h-8L12 1z" fill="#E8441A"/></svg></span>SH</div>
+      <div style="flex:1;">
+        <div style="font-size:15px;font-weight:700;color:var(--text-1);">Terms &amp; Conditions</div>
+        <div style="font-size:12px;color:var(--text-3);">Effective July 1, 2026</div>
+      </div>
+      <button class="modal-x" style="position:static;width:28px;height:28px;" onclick="closeModal('modal-tnc')">✕</button>
+    </div>
+    <div style="height:340px;overflow-y:auto;padding:20px 24px;font-size:13px;color:var(--text-2);line-height:1.75;">
+      <p style="font-size:12px;color:var(--text-3);margin-bottom:14px;">FLASH OSTM License, Service and Product Usage Terms and Conditions</p>
+      <h3 style="font-size:13px;font-weight:700;color:var(--text-1);margin-bottom:6px;">Description of the Flash OS System</h3>
+      <p style="margin-bottom:14px;">Kiosks, gates, ticket dispensers, scanners, RFID readers, electric vehicle supply equipment, cameras, building access control equipment and other hardware and accessories to be delivered to Customer as specified in the relevant Order Form and any additional purchase orders or statements of work that may be entered into between the parties from time to time.</p>
+      <h3 style="font-size:13px;font-weight:700;color:var(--text-1);margin-bottom:6px;">General Use; Use Restrictions</h3>
+      <p style="margin-bottom:14px;">Subject to and conditioned on Customer's payment of fees and compliance with all other terms and conditions, Customer is hereby granted a restricted, limited, revocable, non-transferable, non-exclusive license to use the Flash Offerings solely for Customer's own internal business purposes.</p>
+      <h3 style="font-size:13px;font-weight:700;color:var(--text-1);margin-bottom:6px;">Account Security</h3>
+      <p style="margin-bottom:14px;">You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. You must immediately notify FlashParking of any unauthorized use of your account or any other breach of security.</p>
+      <h3 style="font-size:13px;font-weight:700;color:var(--text-1);margin-bottom:6px;">Data Usage &amp; Privacy</h3>
+      <p style="margin-bottom:14px;">FlashParking collects and processes data as described in our Privacy Policy. Parking transaction data is retained for 7 years for compliance purposes. By using the Portal, you consent to such collection and processing.</p>
+      <h3 style="font-size:13px;font-weight:700;color:var(--text-1);margin-bottom:6px;">Changes to Terms</h3>
+      <p style="margin-bottom:14px;">FlashParking reserves the right to modify these Terms at any time. You will be prompted to re-accept whenever these Terms are updated. Continued use after re-acceptance constitutes agreement to the revised Terms.</p>
+    </div>
+    <div style="padding:14px 24px 18px;border-top:1.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <a href="https://www.flashparking.com/legal/terms-and-conditions/" target="_blank" style="font-size:13px;color:var(--text-link);font-weight:500;text-decoration:none;">View full legal page ↗</a>
+      <button class="btn-acc" onclick="closeModal('modal-tnc')" style="padding:9px 22px;">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- Access Denied Modal — Figma 205:3564 -->
+<div class="modal-overlay" id="modal-denied">
+  <div class="modal-card" style="max-width:566px;padding:0;overflow:hidden;border-radius:8px;box-shadow:0 12px 24px rgba(10,12,61,.24);">
+    <!-- Header: X only -->
+    <div style="padding:24px 24px 0;display:flex;align-items:center;justify-content:flex-end;">
+      <button onclick="closeModal('modal-denied')" style="background:none;border:none;cursor:pointer;width:24px;height:24px;display:flex;align-items:center;justify-content:center;padding:0;color:#121212;">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#121212" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <!-- Content: illustration + title + body -->
+    <div style="padding:0 24px 16px;display:flex;flex-direction:column;align-items:center;gap:16px;">
+      <img src="https://www.figma.com/api/mcp/asset/512bc0d8-05bb-485f-a46f-f61b2803e23f" alt=""
+        style="width:336px;height:260px;object-fit:cover;display:block;">
+      <p style="font-family:'Overpass',sans-serif;font-size:20px;font-weight:700;line-height:28px;color:#121212;text-align:center;margin:0;">Access Denied</p>
+      <p style="font-family:'Overpass',sans-serif;font-size:16px;font-weight:400;line-height:24px;color:#424243;text-align:center;margin:0;max-width:440px;">You decline the Terms &amp; Conditions. You must accept them to use the FlashParking Portal. You have been signed out.</p>
+    </div>
+    <!-- Footer: Sign in Again + Contact Support -->
+    <div style="padding:8px 24px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <button onclick="closeModal('modal-denied');goScreen('s-fill-email',document.getElementById('tab-fill-email'));"
+        style="height:44px;padding:0 32px;background:#3257c8;color:#fff;border:none;border-radius:8px;font-family:'Overpass',sans-serif;font-size:16px;font-weight:500;cursor:pointer;box-shadow:0 1px 3px rgba(10,12,61,.12);transition:background .12s;"
+        onmouseover="this.style.background='#2644b8'" onmouseout="this.style.background='#3257c8'">Sign in Again</button>
+      <button onclick="closeModal('modal-denied');openModal('modal-support')"
+        style="background:none;border:none;font-family:'Overpass',sans-serif;font-size:13px;color:#3257c8;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:0;">Contact Support</button>
+    </div>
+  </div>
+</div>
+
+<!-- Account Support Modal — Figma 206:3739 -->
+<div class="modal-overlay" id="modal-support">
+  <div class="modal-card" style="max-width:512px;padding:24px;border-radius:8px;box-shadow:0 2px 5px rgba(46,46,45,.1);display:flex;flex-direction:column;gap:16px;">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;width:100%;">
+      <h2 style="flex:1;font-family:'Overpass',sans-serif;font-size:24px;font-weight:700;color:#121212;line-height:32px;margin:0;">Account Support</h2>
+      <button onclick="closeModal('modal-support')" style="background:none;border:none;cursor:pointer;width:24px;height:24px;display:flex;align-items:center;justify-content:center;padding:0;">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#121212" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <!-- Body -->
+    <div style="display:flex;flex-direction:column;gap:24px;">
+      <p style="font-family:'Overpass',sans-serif;font-size:20px;font-weight:700;color:#2e2e2d;line-height:24px;margin:0;">Select your issue</p>
+      <p style="font-family:'Overpass',sans-serif;font-size:16px;font-weight:400;color:#121212;line-height:24px;margin:0;">What do you need help with?</p>
+      <!-- Radio options -->
+      <div style="display:flex;flex-direction:column;gap:14px;" id="support-radio-group">
+        <div onclick="selectRadioNew(this)" class="support-radio-opt"
+          style="background:#fff;border:1px solid #d1d1d1;border-radius:4px;height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;transition:border-color .12s;">
+          <div class="support-radio-circle" style="width:20px;height:20px;border-radius:50%;border:2px solid #8c8c8c;flex-shrink:0;display:flex;align-items:center;justify-content:center;"></div>
+          <span style="font-family:'Overpass',sans-serif;font-size:16px;color:#121212;line-height:24px;">Forgot password / username</span>
+        </div>
+        <div onclick="selectRadioNew(this)" class="support-radio-opt"
+          style="background:#fff;border:1px solid #d1d1d1;border-radius:4px;height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;transition:border-color .12s;">
+          <div class="support-radio-circle" style="width:20px;height:20px;border-radius:50%;border:2px solid #8c8c8c;flex-shrink:0;display:flex;align-items:center;justify-content:center;"></div>
+          <span style="font-family:'Overpass',sans-serif;font-size:16px;color:#121212;line-height:24px;">Account locked or suspended</span>
+        </div>
+        <div onclick="selectRadioNew(this)" class="support-radio-opt support-radio-selected"
+          style="background:#fff;border:1px solid #d1d1d1;border-radius:4px;height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;transition:border-color .12s;">
+          <div class="support-radio-circle" style="width:20px;height:20px;border-radius:50%;border:2px solid #3257c8;flex-shrink:0;display:flex;align-items:center;justify-content:center;"><div style="width:10px;height:10px;border-radius:50%;background:#3257c8;"></div></div>
+          <span style="font-family:'Overpass',sans-serif;font-size:16px;color:#121212;line-height:24px;">T&amp;C exception or legal hold</span>
+        </div>
+        <div onclick="selectRadioNew(this)" class="support-radio-opt"
+          style="background:#fff;border:1px solid #d1d1d1;border-radius:4px;height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;cursor:pointer;transition:border-color .12s;">
+          <div class="support-radio-circle" style="width:20px;height:20px;border-radius:50%;border:2px solid #8c8c8c;flex-shrink:0;display:flex;align-items:center;justify-content:center;"></div>
+          <span style="font-family:'Overpass',sans-serif;font-size:16px;color:#121212;line-height:24px;">SSO configuration issue</span>
+        </div>
+      </div>
+    </div>
+    <!-- Footer -->
+    <div style="display:flex;gap:16px;align-items:center;padding-top:8px;">
+      <input type="email" placeholder="your@email.com"
+        style="flex:1;height:48px;border:1px solid #d1d1d1;border-radius:4px;padding:8px 12px;font-family:'Overpass',sans-serif;font-size:16px;outline:none;transition:border-color .12s;"
+        onfocus="this.style.borderColor='#3257c8'" onblur="this.style.borderColor='#d1d1d1'">
+      <button onclick="submitSupport()"
+        style="height:44px;padding:0 20px;background:#3257c8;color:#fff;border:none;border-radius:8px;font-family:'Overpass',sans-serif;font-size:16px;font-weight:500;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(10,12,61,.12);transition:background .12s;"
+        onmouseover="this.style.background='#2644b8'" onmouseout="this.style.background='#3257c8'">I agree</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════
+     TOOLBAR
+═══════════════════════════ -->
+
+<div class="main">
+
+
+<div class="screen on" id="s-signin">
+  <div class="df">
+    <div class="df-bar">
+      <div class="df-dot" style="background:#FF5F57;"></div>
+      <div class="df-dot" style="background:#FEBC2E;"></div>
+      <div class="df-dot" style="background:#28C840;"></div>
+    </div>
+    <div data-fp-w="1440" data-fp-h="1024" style="width:1440px;height:1024px;position:relative;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+
+      <!-- Background image strip (top 180px, Figma 7037:1961) -->
+      <div style="position:absolute;top:0;left:0;width:1440px;height:180px;overflow:hidden;z-index:0;">
+        <img src="https://www.figma.com/api/mcp/asset/987a019a-4873-44ce-bbd3-398b07959663.png" style="width:100%;height:100%;object-fit:cover;" alt="">
+      </div>
+
+      <!-- Login card -->
+      <div style="position:relative;z-index:1;width:432px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:48px 40px 40px;box-shadow:0 4px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:0;">
+
+        <!-- Flash logo -->
+        <div style="margin-bottom:24px;text-align:center;">
+          <img data-logo="1" style="height:32px;width:auto;object-fit:contain;" alt="FLASH">
+        </div>
+
+        <!-- Heading -->
+        <h1 style="margin:0 0 4px;text-align:center;font-family:Overpass,sans-serif;font-size:24px;font-weight:700;color:#121212;line-height:1.25;">Sign up to continue</h1>
+
+        <!-- Log in link — PATH 1 → Portal Hub -->
+        <p style="margin:0 0 28px;text-align:center;font-family:Overpass,sans-serif;font-size:14px;color:#8c8c8c;">
+          Already have a Flash account?&nbsp;
+          <button onclick="goScreen('s-hub',document.getElementById('tab-hub'))"
+            style="background:none;border:none;padding:0;font-family:Overpass,sans-serif;font-size:14px;font-weight:600;color:#3257c8;cursor:pointer;text-decoration:underline;">Log in</button>
+        </p>
+
+        <!-- Google button — PATH 2 → real Flash SSO URL -->
+        <button onclick="goScreen('s-dash',document.getElementById('tab-dash'));setTimeout(showDashBanner,50)"
+          style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;height:44px;border:1px solid #e0e0e0;border-radius:6px;background:#fff;cursor:pointer;font-family:Overpass,sans-serif;font-size:15px;font-weight:500;color:#121212;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.06);transition:box-shadow .15s;"
+          onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,.12)'"
+          onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,.06)'">
+          <!-- Google G SVG -->
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.6 10.227c0-.709-.064-1.39-.182-2.045H10v3.868h5.382a4.6 4.6 0 01-1.996 3.018v2.51h3.232c1.891-1.742 2.982-4.305 2.982-7.35z" fill="#4285F4"/>
+            <path d="M10 20c2.7 0 4.964-.895 6.618-2.423l-3.232-2.51c-.895.6-2.04.955-3.386.955-2.605 0-4.81-1.76-5.595-4.123H1.064v2.59A9.996 9.996 0 0010 20z" fill="#34A853"/>
+            <path d="M4.405 11.9A6.01 6.01 0 014.09 10c0-.663.114-1.306.314-1.9V5.51H1.064A9.996 9.996 0 000 10c0 1.614.386 3.14 1.064 4.49l3.34-2.59z" fill="#FBBC05"/>
+            <path d="M10 3.977c1.468 0 2.786.505 3.823 1.496l2.868-2.868C14.959.991 12.695 0 10 0A9.996 9.996 0 001.064 5.51l3.34 2.59C5.192 5.736 7.396 3.977 10 3.977z" fill="#EA4335"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <!-- Divider -->
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+          <div style="flex:1;height:1px;background:#e0e0e0;"></div>
+          <span style="font-family:Overpass,sans-serif;font-size:13px;color:#8c8c8c;">or</span>
+          <div style="flex:1;height:1px;background:#e0e0e0;"></div>
+        </div>
+
+        <!-- Email field — PATH 3 → Sign Up page -->
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">
+          <label style="font-family:Overpass,sans-serif;font-size:14px;font-weight:500;color:#121212;">Email</label>
+          <input id="signin-email" type="email" placeholder="name@company.com"
+            oninput="toggleSigninContinue(this)"
+            style="height:44px;border:1px solid #e0e0e0;border-radius:6px;padding:0 14px;font-family:Overpass,sans-serif;font-size:15px;color:#121212;outline:none;transition:border-color .15s;"
+            onfocus="this.style.borderColor='#3257c8'" onblur="this.style.borderColor='#e0e0e0'">
+        </div>
+
+        <!-- Continue with email (disabled until text entered) -->
+        <button id="signin-continue-btn" disabled
+          onclick="passEmailToPassword();goScreen('s-password',document.getElementById('tab-password'))"
+          style="width:100%;height:44px;border:none;border-radius:6px;background:#e0e0e0;color:#8c8c8c;font-family:Overpass,sans-serif;font-size:15px;font-weight:600;cursor:not-allowed;transition:background .15s,color .15s;margin-bottom:28px;">
+          Continue with email
+        </button>
+
+        <!-- T&C -->
+        <p style="margin:0;text-align:center;font-family:Overpass,sans-serif;font-size:14px;color:#424243;line-height:1.5;">
+  By continuing, you agree to Flash
+  <a href="https://www.flashparking.com/legal/terms-and-conditions/" target="_blank" rel="noopener" style="color:#3257c8;font-weight:600;text-decoration:underline;">Terms &amp; Conditions</a>
+</p>
+      </div>
+
+      <!-- Page footer -->
+      <div style="position:absolute;bottom:32px;left:0;right:0;text-align:center;">
+        <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">© 2026 FlashParking. All Rights Reserved.</span>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="screen" id="s-hub">
+  <div class="df">
+    <div class="df-bar">
+      <div class="df-dot" style="background:#FF5F57;"></div>
+      <div class="df-dot" style="background:#FEBC2E;"></div>
+      <div class="df-dot" style="background:#28C840;"></div>
+    </div>
+    <div style="width:1440px;min-height:1024px;position:relative;background:#fff;overflow:hidden;">
+
+      <!-- Background gradient image strip -->
+      <div style="position:absolute;top:0;left:0;width:1440px;height:180px;z-index:0;overflow:hidden;">
+        <img src="https://www.figma.com/api/mcp/asset/3276af96-9108-458c-8c54-973fba0ac4f4.png" style="width:100%;height:100%;object-fit:cover;" alt="">
+      </div>
+
+      <!-- Content area — left-aligned, 279px left margin, 100px inner padding -->
+      <div style="position:relative;z-index:1;margin-left:279px;padding:80px 100px;max-width:882px;box-sizing:border-box;">
+
+        <!-- Flash logo -->
+        <div style="margin-bottom:32px;">
+          <img src="https://www.figma.com/api/mcp/asset/0fcaa7f1-cd88-4de9-b31d-ff044135b59c.svg" style="height:32px;width:auto;object-fit:contain;" alt="FLASH">
+        </div>
+
+        <!-- Heading -->
+        <h1 style="font-family:Overpass,sans-serif;font-size:38px;font-weight:800;color:#121212;line-height:1.15;margin:0 0 12px;">Select your login portal</h1>
+
+        <!-- Subtext / link -->
+        <p style="font-family:Overpass,sans-serif;font-size:15px;color:#8c8c8c;margin:0 0 48px;">
+          Ready to get started with Flash?&nbsp;
+          <a href="#" style="color:#3257c8;text-decoration:none;font-weight:600;">Connect with our team</a>
+        </p>
+
+        <!-- 3×3 portal grid -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:682px;">
+          <div onclick="goScreen('s-fill-email',document.getElementById('tab-fill-email'))" style="background:#f4f5f8;border-radius:12px;padding:16px;height:112px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .1s;"
+  onmouseover="this.style.boxShadow='0 4px 16px rgba(50,87,200,.12)';this.style.transform='translateY(-1px)'"
+  onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;">
+    <img src="https://www.figma.com/api/mcp/asset/7faffdb8-b176-4938-b47b-5b40f9a6170c.svg" style="height:22px;width:auto;max-width:140px;object-fit:contain;" alt="FLASH">
+  </div>
+</div>
+          <div onclick="goScreen('s-fill-email',document.getElementById('tab-fill-email'))" style="background:#f4f5f8;border-radius:12px;padding:16px;height:112px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .1s;"
+  onmouseover="this.style.boxShadow='0 4px 16px rgba(50,87,200,.12)';this.style.transform='translateY(-1px)'"
+  onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;">
+    <div style="display:flex;flex-direction:row;align-items:center;gap:6px;">
+  <img src="https://www.figma.com/api/mcp/asset/d8f46edf-2e66-49e2-8594-52df84aca0ad.svg" style="height:28px;width:auto;object-fit:contain;" alt="">
+  <img src="https://www.figma.com/api/mcp/asset/dceea4a8-fc63-42db-bc56-26a81998f581.svg" style="height:16px;width:auto;object-fit:contain;" alt="ParkWhiz by Flash">
+</div>
+  </div>
+</div>
+          <div onclick="goScreen('s-fill-email',document.getElementById('tab-fill-email'))" style="background:#f4f5f8;border-radius:12px;padding:16px;height:112px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .1s;"
+  onmouseover="this.style.boxShadow='0 4px 16px rgba(50,87,200,.12)';this.style.transform='translateY(-1px)'"
+  onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+  <span style="font-family:Overpass,sans-serif;font-size:16px;font-weight:700;color:#121212;letter-spacing:-.5px;">Parkonect</span>
+  <span style="font-family:Overpass,sans-serif;font-size:11px;font-weight:500;color:#8c8c8c;">Admin</span>
+</div>
+  </div>
+</div>
+          <div onclick="goScreen('s-fill-email',document.getElementById('tab-fill-email'))" style="background:#f4f5f8;border-radius:12px;padding:16px;height:112px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .1s;"
+  onmouseover="this.style.boxShadow='0 4px 16px rgba(50,87,200,.12)';this.style.transform='translateY(-1px)'"
+  onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+  <span style="font-family:Overpass,sans-serif;font-size:16px;font-weight:700;color:#121212;">FLASH</span>
+  <span style="font-family:Overpass,sans-serif;font-size:13px;font-weight:500;color:#3257c8;">Vision</span>
+</div>
+  </div>
+</div>
+          <div onclick="goScreen('s-fill-email',document.getElementById('tab-fill-email'))" style="background:#f4f5f8;border-radius:12px;padding:16px;height:112px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .1s;"
+  onmouseover="this.style.boxShadow='0 4px 16px rgba(50,87,200,.12)';this.style.transform='translateY(-1px)'"
+  onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+  <span style="font-family:Overpass,sans-serif;font-size:16px;font-weight:700;color:#121212;">FLASH</span>
+  <span style="font-family:Overpass,sans-serif;font-size:13px;font-weight:500;color:#3257c8;">Enforcement</span>
+</div>
+  </div>
+</div>
+          <div onclick="goScreen('s-fill-email',document.getElementById('tab-fill-email'))" style="background:#f4f5f8;border-radius:12px;padding:16px;height:112px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .1s;"
+  onmouseover="this.style.boxShadow='0 4px 16px rgba(50,87,200,.12)';this.style.transform='translateY(-1px)'"
+  onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;">
+    <div style="display:flex;flex-direction:row;align-items:center;gap:6px;">
+  <img src="https://www.figma.com/api/mcp/asset/b03829c0-9edc-4b6c-a5d6-acf7e3e86b4b.svg" style="height:28px;width:auto;object-fit:contain;" alt="">
+  <img src="https://www.figma.com/api/mcp/asset/34eb888c-e212-493a-a176-e76e3a771af4.svg" style="height:16px;width:auto;object-fit:contain;" alt="ZipParc">
+</div>
+  </div>
+</div>
+          <div onclick="goScreen('s-fill-email',document.getElementById('tab-fill-email'))" style="background:#f4f5f8;border-radius:12px;padding:16px;height:112px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .1s;"
+  onmouseover="this.style.boxShadow='0 4px 16px rgba(50,87,200,.12)';this.style.transform='translateY(-1px)'"
+  onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;">
+    <img src="https://www.figma.com/api/mcp/asset/2b860699-9112-4dd8-aadd-419c641d512c.svg" style="height:32px;width:auto;max-width:140px;object-fit:contain;" alt="Ballparc">
+  </div>
+</div>
+          <div onclick="goScreen('s-fill-email',document.getElementById('tab-fill-email'))" style="background:#f4f5f8;border-radius:12px;padding:16px;height:112px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:box-shadow .15s,transform .1s;"
+  onmouseover="this.style.boxShadow='0 4px 16px rgba(50,87,200,.12)';this.style.transform='translateY(-1px)'"
+  onmouseout="this.style.boxShadow='none';this.style.transform='none'">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;">
+    <img src="https://www.figma.com/api/mcp/asset/e21bd9c6-723a-4dea-b725-df2c8d084492.svg" style="height:28px;width:auto;max-width:140px;object-fit:contain;" alt="Ticketech">
+  </div>
+</div>
+          <!-- empty cell -->
+          <div></div>
+        </div>
+
+        <!-- Footer -->
+        <div style="margin-top:64px;">
+          <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">© 2026 FlashParking. All Rights Reserved.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /s-hub -->
+
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — LOGIN ENTRY (7036:1480 + states)
+══════════════════════════════════════════ -->
+<div class="screen" id="s-login">
+    <div class="df">
+      <div class="df-bar">
+        <div class="df-dot" style="background:#FF5F57;"></div>
+        <div class="df-dot" style="background:#FEBC2E;"></div>
+        <div class="df-dot" style="background:#28C840;"></div>
+        <div class="df-url">portal.flashparking.com/login</div>
+        <span class="df-lbl">Web — Desktop · Login Entry · 1440×1024</span>
+      </div>
+      <div data-fp-w="1440" data-fp-h="1024" style="width:1440px;height:1024px;position:relative;overflow:hidden;background:#000;">
+        <img data-hero="1" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;" alt="">
+        <div id="st-login" class="state  on" style="position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;z-index:1;"><div style="width:432px;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.22);padding:48px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;align-items:center;">
+  <img data-logo="1" style="width:188px;height:32px;object-fit:contain;display:block;" alt="FLASH">
+  <p style="font-family:'Overpass',sans-serif;font-size:20px;font-weight:700;color:#121212;line-height:24px;margin:0;text-align:center;">Log in to continue</p>
+  <div style="display:flex;flex-direction:column;gap:10px;width:100%;">
+    <button onclick="setLoginState('google')" style="width:100%;height:48px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;box-sizing:border-box;font-family:'Overpass',sans-serif;font-size:15px;font-weight:500;color:#424243;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="22" height="22" style="flex-shrink:0;">
+  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.33-8.16 2.33-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+</svg>Continue with Google</button>
+    <button onclick="setLoginState('google');flash('Redirecting to Microsoft SSO…')" style="width:100%;height:48px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;box-sizing:border-box;font-family:'Overpass',sans-serif;font-size:15px;font-weight:500;color:#424243;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" width="22" height="22" style="flex-shrink:0;">
+  <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
+  <rect x="11" y="1" width="9" height="9" fill="#7FBA00"/>
+  <rect x="1" y="11" width="9" height="9" fill="#00A4EF"/>
+  <rect x="11" y="11" width="9" height="9" fill="#FFB900"/>
+</svg>Continue with Microsoft</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;width:100%;"><div style="flex:1;height:1px;background:#e0e0e0;"></div><span style="font-family:'Overpass',sans-serif;font-size:13px;color:#8c8c8c;">or</span><div style="flex:1;height:1px;background:#e0e0e0;"></div></div>
+  <div style="display:flex;flex-direction:column;gap:12px;width:100%;">
+    <div style="display:flex;flex-direction:column;gap:4px;width:100%;">
+              <label style="font-family:'Overpass',sans-serif;font-size:14px;font-weight:500;color:#121212;line-height:16px;">Work email</label>
+              <div style="height:48px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;" onfocusin="this.style.borderColor='#3257c8'" onfocusout="this.style.borderColor='#e0e0e0'">
+                <input id="login-email" type="email" autocomplete="off" style="border:none;outline:none;width:100%;font-family:'Overpass',sans-serif;font-size:16px;color:#121212;background:transparent;line-height:24px;">
+              </div>
+            </div>
+    <div style="display:flex;flex-direction:column;gap:4px;width:100%;">
+              <label style="font-family:'Overpass',sans-serif;font-size:14px;font-weight:500;color:#121212;line-height:16px;">Password</label>
+              <div style="height:48px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;" onfocusin="this.style.borderColor='#3257c8'" onfocusout="this.style.borderColor='#e0e0e0'">
+                <input id="login-pass" type="password" autocomplete="off" style="border:none;outline:none;width:100%;font-family:'Overpass',sans-serif;font-size:16px;color:#121212;background:transparent;line-height:24px;">
+              </div>
+            </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px;width:100%;">
+    <button onclick="goLoginEmailContinue()" style="width:100%;height:48px;background:#3257c8;color:#fff;border:none;border-radius:8px;font-family:'Overpass',sans-serif;font-size:16px;font-weight:500;cursor:pointer;box-shadow:0 1px 1.5px rgba(10,12,61,0.12);">Continue with email</button>
+    <button onclick="goScreen('s-rp',document.getElementById('tab-rp'));setRpState('a')" style="background:none;border:none;cursor:pointer;font-family:'Overpass',sans-serif;font-size:14px;font-weight:500;color:#3257c8;text-decoration:underline;padding:0;text-align:left;line-height:20px;">Forgot password ?</button>
+  </div>
+  <p style="font-family:'Overpass',sans-serif;font-size:13px;color:#424243;margin:0;text-align:center;line-height:18px;">By continuing, you agree to Flash <a href="https://www.flashparking.com/legal/terms-and-conditions/" target="_blank" style="font-family:'Overpass',sans-serif;font-size:14px;font-weight:600;color:#3257c8;text-decoration:underline;">Terms &amp; Conditions</a></p>
+</div></div>
+<div id="st-google" class="state" style="position:absolute;top:0;left:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;z-index:1;"><div style="width:432px;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.22);padding:48px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;align-items:center;">
+  <img data-logo="1" style="width:188px;height:32px;object-fit:contain;display:block;" alt="FLASH">
+  <p style="font-family:'Overpass',sans-serif;font-size:18px;font-weight:700;color:#121212;line-height:24px;margin:0;text-align:center;">Choose an account</p>
+  <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+    <button onclick="goScreen('s-dash',document.getElementById('tab-dash'));setTimeout(showDashBanner,50)" style="width:100%;padding:12px 16px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;">
+      <div style="width:40px;height:40px;border-radius:50%;background:#3257c8;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-family:'Overpass',sans-serif;font-size:16px;font-weight:700;">N</div>
+      <div><div style="font-family:'Overpass',sans-serif;font-size:14px;font-weight:600;color:#121212;">Natalia Bonfil</div><div style="font-family:'Overpass',sans-serif;font-size:12px;color:#424243;">natalia.bonfil@flashparking.com</div></div>
+    </button>
+  </div>
+  <button onclick="setLoginState('login')" style="background:none;border:none;cursor:pointer;font-family:'Overpass',sans-serif;font-size:14px;font-weight:600;color:#3257c8;text-decoration:underline;padding:0;">Back to log in</button>
+</div></div>
+<div id="st-login-gmail" class="state" style="position:absolute;top:0;left:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;z-index:1;"><div style="width:432px;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.22);padding:48px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;align-items:center;">
+  <img data-logo="1" style="width:188px;height:32px;object-fit:contain;display:block;" alt="FLASH">
+  <p style="font-family:'Overpass',sans-serif;font-size:18px;font-weight:700;color:#121212;line-height:24px;margin:0;text-align:center;">You logged in with your Google account before</p>
+  <div style="width:100%;background:#f5f5f5;border:1px solid #e0e0e0;border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:12px;">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="22" height="22" style="flex-shrink:0;">
+  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.33-8.16 2.33-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+</svg>
+    <span id="login-gmail-email" style="font-family:'Overpass',sans-serif;font-size:15px;color:#121212;">natalia.bonfil@flashparking.com</span>
+  </div>
+  <button onclick="goScreen('s-dash',document.getElementById('tab-dash'));setTimeout(showDashBanner,50)" style="width:100%;height:48px;background:#3257c8;color:#fff;border:none;border-radius:8px;font-family:'Overpass',sans-serif;font-size:16px;font-weight:500;cursor:pointer;box-shadow:0 1px 1.5px rgba(10,12,61,0.12);">Continue with Google</button>
+  <button onclick="setLoginState('login')" style="background:none;border:none;cursor:pointer;font-family:'Overpass',sans-serif;font-size:14px;font-weight:600;color:#3257c8;text-decoration:underline;padding:0;line-height:20px;">Use a different login method</button>
+</div></div>
+<div id="st-login-error" class="state" style="position:absolute;top:0;left:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;z-index:1;"><div style="width:432px;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.22);padding:48px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px;align-items:center;">
+  <img data-logo="1" style="width:188px;height:32px;object-fit:contain;display:block;" alt="FLASH">
+  <p style="font-family:'Overpass',sans-serif;font-size:20px;font-weight:700;color:#121212;line-height:24px;margin:0;text-align:center;">Log in to continue</p>
+  <p style="font-family:'Overpass',sans-serif;font-size:14px;color:#424243;line-height:20px;margin:0;text-align:left;width:100%;">It looks like you've already got an account associated with this email. Log in instead or reset your password if you've forgotten it.</p>
+  <div style="display:flex;flex-direction:column;gap:10px;width:100%;">
+    <button onclick="setLoginState('google')" style="width:100%;height:48px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;box-sizing:border-box;font-family:'Overpass',sans-serif;font-size:15px;font-weight:500;color:#424243;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="22" height="22" style="flex-shrink:0;">
+  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.33-8.16 2.33-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+</svg>Continue with Google</button>
+    <button onclick="setLoginState('google');flash('Redirecting to Microsoft SSO…')" style="width:100%;height:48px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px;box-sizing:border-box;font-family:'Overpass',sans-serif;font-size:15px;font-weight:500;color:#424243;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21" width="22" height="22" style="flex-shrink:0;">
+  <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
+  <rect x="11" y="1" width="9" height="9" fill="#7FBA00"/>
+  <rect x="1" y="11" width="9" height="9" fill="#00A4EF"/>
+  <rect x="11" y="11" width="9" height="9" fill="#FFB900"/>
+</svg>Continue with Microsoft</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;width:100%;"><div style="flex:1;height:1px;background:#e0e0e0;"></div><span style="font-family:'Overpass',sans-serif;font-size:13px;color:#8c8c8c;">or</span><div style="flex:1;height:1px;background:#e0e0e0;"></div></div>
+  <div style="display:flex;flex-direction:column;gap:12px;width:100%;">
+    <div style="display:flex;flex-direction:column;gap:4px;width:100%;">
+              <label style="font-family:'Overpass',sans-serif;font-size:14px;font-weight:500;color:#121212;line-height:16px;">Work email</label>
+              <div style="height:48px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;" onfocusin="this.style.borderColor='#3257c8'" onfocusout="this.style.borderColor='#e0e0e0'">
+                <input id="error-email" type="email" autocomplete="off" style="border:none;outline:none;width:100%;font-family:'Overpass',sans-serif;font-size:16px;color:#121212;background:transparent;line-height:24px;">
+              </div>
+            </div>
+    <div style="display:flex;flex-direction:column;gap:4px;width:100%;">
+              <label style="font-family:'Overpass',sans-serif;font-size:14px;font-weight:500;color:#121212;line-height:16px;">Password</label>
+              <div style="height:48px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;display:flex;align-items:center;padding:0 12px;box-sizing:border-box;" onfocusin="this.style.borderColor='#3257c8'" onfocusout="this.style.borderColor='#e0e0e0'">
+                <input id="error-pass" type="password" autocomplete="off" style="border:none;outline:none;width:100%;font-family:'Overpass',sans-serif;font-size:16px;color:#121212;background:transparent;line-height:24px;">
+              </div>
+            </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px;width:100%;">
+    <button onclick="goToTnC()" style="width:100%;height:48px;background:#3257c8;color:#fff;border:none;border-radius:8px;font-family:'Overpass',sans-serif;font-size:16px;font-weight:500;cursor:pointer;">Continue with email</button>
+    <button onclick="goScreen('s-rp',document.getElementById('tab-rp'));setRpState('a')" style="background:none;border:none;cursor:pointer;font-family:'Overpass',sans-serif;font-size:14px;font-weight:500;color:#3257c8;text-decoration:underline;padding:0;text-align:left;line-height:20px;">Forgot password ?</button>
+  </div>
+  <p style="font-family:'Overpass',sans-serif;font-size:13px;color:#424243;margin:0;text-align:center;line-height:18px;">By continuing, you agree to Flash <a href="https://www.flashparking.com/legal/terms-and-conditions/" target="_blank" style="font-family:'Overpass',sans-serif;font-size:14px;font-weight:600;color:#3257c8;text-decoration:underline;">Terms &amp; Conditions</a></p>
+</div></div>
+
+        <div style="position:absolute;bottom:0;left:0;right:0;height:48px;background:#2e2e2d;z-index:10;display:flex;align-items:center;justify-content:flex-end;padding:0 24px;box-sizing:border-box;"><span style="font-family:'Overpass',sans-serif;font-size:12px;font-weight:400;color:#8c8c8c;">© 2026 FlashParking. All Rights Reserved.</span></div>
+      </div>
+    </div>
+</div><!-- /s-login -->
+
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — T&C GATE
+══════════════════════════════════════════ -->
+<div class="screen" id="s-tnc">
+  <div class="ann">
+    <span class="ann-lbl">Screen 2</span>
+    <span class="pill pc">Cognito: Pre-Token Lambda checks tc_version_accepted attribute</span>
+    <span class="pill pr">Checkbox: starts pre-checked (active state)</span>
+    <span class="pill pb">Decline → Access Denied modal · Accept → Confirmation</span>
+    <span class="ann-txt">Checkbox starts pre-checked. Toggle it off to see the disabled Accept state. T&C link opens the live legal page.</span>
+  </div>
+  
+  <div class="df">
+    <div class="df-bar">
+      <div class="df-dot" style="background:#FF5F57;"></div>
+      <div class="df-dot" style="background:#FEBC2E;"></div>
+      <div class="df-dot" style="background:#28C840;"></div>
+      <div class="df-url">portal.flashparking.com/terms</div>
+      <span class="df-lbl">Web — Desktop</span>
+    </div>
+    <!-- T&C page view — Figma 203:3427: screenshot + sticky acceptance bar -->
+    <div style="width:1440px;height:1024px;position:relative;background:#fff;overflow:hidden;">
+
+      <!-- Scrollable T&C page content -->
+      <div style="height:520px;overflow-y:auto;overflow-x:hidden;cursor:pointer;" onclick="window.open('https://www.flashparking.com/legal/terms-and-conditions/','_blank')" title="Click to open full Terms & Conditions page">
+        <img src="https://www.figma.com/api/mcp/asset/2a2e2865-60ad-4b6a-a1e4-e3ba60465e53"
+          alt="Flash Terms and Conditions"
+          style="width:100%;display:block;pointer-events:none;">
+        <div style="position:absolute;bottom:80px;right:16px;">
+          <a href="https://www.flashparking.com/legal/terms-and-conditions/" target="_blank"
+            onclick="event.stopPropagation()"
+            style="font-family:'Overpass',sans-serif;font-size:12px;color:#3257c8;font-weight:600;background:rgba(255,255,255,.9);border:1px solid #e0e0e0;border-radius:4px;padding:4px 10px;text-decoration:none;display:inline-block;">
+            View full page ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Sticky acceptance bar — Figma 203:3444 -->
+      <div style="background:#fff;border-top:1px solid #e0e0e0;padding:0 24px;height:80px;display:flex;align-items:center;gap:12px;">
+        <!-- Checkbox + label -->
+        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">
+          <div class="cb on" id="tnc-cb" onclick="toggleTncCb()"
+            style="width:20px;height:20px;border-radius:2px;flex-shrink:0;"></div>
+          <span style="font-family:'Overpass',sans-serif;font-size:14px;color:#424243;line-height:20px;white-space:nowrap;">
+            I have read and agree to the
+            <a href="https://www.flashparking.com/legal/terms-and-conditions/" target="_blank"
+              style="color:#3257c8;font-weight:600;text-decoration:underline;">Terms &amp; Conditions</a>
+            and
+            <a href="https://www.flashparking.com/privacy-policy/" target="_blank"
+              style="color:#3257c8;font-weight:600;text-decoration:underline;">Privacy Policy</a>.
+          </span>
+        </div>
+        <!-- Action buttons -->
+        <div style="display:flex;gap:12px;align-items:center;flex-shrink:0;">
+          <button onclick="declineAndClose()"
+            style="background:#fff;border:1px solid #8c8c8c;border-radius:4px;height:32px;padding:0 12px;font-family:'Overpass',sans-serif;font-size:12px;font-weight:700;color:#121212;cursor:pointer;box-shadow:0 1px 3px rgba(10,12,61,.12);transition:background .12s;"
+            onmouseover="this.style.background='#f7f7f7'" onmouseout="this.style.background='#fff'">Decline</button>
+          <button id="tnc-accept-btn" onclick="acceptTnC()"
+            style="background:#3257c8;border:none;border-radius:4px;height:32px;padding:0 12px;font-family:'Overpass',sans-serif;font-size:12px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 1px 3px rgba(10,12,61,.12);transition:background .12s;"
+            onmouseover="this.style.background='#2644b8'" onmouseout="this.style.background='#3257c8'" disabled style="opacity:.4;cursor:not-allowed;">Accept &amp; Continue</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- /s-tnc -->
+
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 — CONFIRMATION + DASHBOARD
+══════════════════════════════════════════ -->
+<div class="screen" id="s-dash">
+  <div class="df">
+    <div class="df-bar">
+      <div class="df-dot" style="background:#FF5F57;"></div>
+      <div class="df-dot" style="background:#FEBC2E;"></div>
+      <div class="df-dot" style="background:#28C840;"></div>
+    </div>
+    <div style="width:1440px;height:900px;display:flex;background:#f7f7f7;overflow:hidden;position:relative;">
+
+      <!-- ── Floating sign-in success banner (top-right, 5s auto-dismiss) ── -->
+      <div id="dash-success-banner"
+        style="position:absolute;top:20px;right:24px;z-index:999;
+               background:#dffbe4;border:1px solid #007a58;border-radius:10px;
+               padding:14px 18px 14px 14px;display:flex;align-items:center;gap:10px;
+               box-shadow:0 4px 16px rgba(0,120,80,.15);
+               transition:opacity .4s ease, transform .4s ease;
+               opacity:0;pointer-events:none;transform:translateY(-8px);">
+        <img src="https://www.figma.com/api/mcp/asset/9bede025-a4e5-4386-bcbc-e35fcf6391ea.svg"
+             style="height:20px;width:20px;object-fit:contain;flex-shrink:0;margin-top:2px;align-self:flex-start;" alt="">
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <span style="font-family:Overpass,sans-serif;font-size:14px;font-weight:700;color:#007a58;">Terms &amp; Conditions Accepted</span>
+          <span style="font-family:Overpass,sans-serif;font-size:13px;font-weight:400;color:#007a58;">A confirmation has been sent to natalia.bonfil@flashparking.com</span>
+        </div>
+        <button onclick="hideDashBanner()" aria-label="Dismiss"
+          style="background:none;border:none;padding:0 0 0 12px;cursor:pointer;color:#007a58;font-size:18px;line-height:1;flex-shrink:0;align-self:flex-start;">✕</button>
+      </div>
+
+      <!-- Sidebar -->
+      <div style="width:220px;min-width:220px;background:#fff;border-right:1px solid #e0e0e0;display:flex;flex-direction:column;padding:0;">
+        <!-- Sidebar top: logo + company selector -->
+        <div style="padding:20px 16px 12px;border-bottom:1px solid #e0e0e0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <img src="https://www.figma.com/api/mcp/asset/f0f05e7e-7426-4caa-b7f8-59a7c04c1d41.svg" style="height:24px;width:auto;object-fit:contain;" alt="FLASH">
+            <img src="https://www.figma.com/api/mcp/asset/952587d8-5f01-45d2-822a-61a931825d74.svg" style="height:20px;width:20px;object-fit:contain;cursor:pointer;opacity:.6;" alt="">
+          </div>
+          <!-- Company selector -->
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e0e0e0;border-radius:6px;cursor:pointer;background:#f7f7f7;">
+            <img src="https://www.figma.com/api/mcp/asset/91bb1949-0414-495e-b6be-49cd8f91ef75.svg" style="height:16px;width:16px;object-fit:contain;" alt="">
+            <span style="font-family:Overpass,sans-serif;font-size:13px;font-weight:500;color:#121212;flex:1;">FlashParking</span>
+            <img src="https://www.figma.com/api/mcp/asset/952587d8-5f01-45d2-822a-61a931825d74.svg" style="height:14px;width:14px;object-fit:contain;opacity:.5;" alt="">
+          </div>
+        </div>
+
+        <!-- Nav items -->
+        <nav style="padding:12px 8px;flex:1;display:flex;flex-direction:column;gap:2px;">
+          <!-- Dashboard (active) -->
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:6px;background:#ebefff;cursor:pointer;">
+            <img src="https://www.figma.com/api/mcp/asset/a35698dd-cc3d-4dd8-85de-38faf6c6c8ef.svg" style="height:18px;width:18px;object-fit:contain;" alt="">
+            <span style="font-family:Overpass,sans-serif;font-size:14px;font-weight:600;color:#3257c8;">Dashboard</span>
+          </div>
+          <!-- Users -->
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:6px;cursor:pointer;"
+            onmouseover="this.style.background='#f7f7f7'" onmouseout="this.style.background='transparent'">
+            <img src="https://www.figma.com/api/mcp/asset/b6948053-b3ac-4ec9-914d-3c4321420f59.svg" style="height:18px;width:18px;object-fit:contain;opacity:.7;" alt="">
+            <span style="font-family:Overpass,sans-serif;font-size:14px;font-weight:500;color:#121212;">Users</span>
+          </div>
+          <!-- Locations -->
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:6px;cursor:pointer;"
+            onmouseover="this.style.background='#f7f7f7'" onmouseout="this.style.background='transparent'">
+            <img src="https://www.figma.com/api/mcp/asset/bcde098a-2215-4063-8164-e01eed9449e0.svg" style="height:18px;width:18px;object-fit:contain;opacity:.7;" alt="">
+            <span style="font-family:Overpass,sans-serif;font-size:14px;font-weight:500;color:#121212;">Locations</span>
+          </div>
+          <!-- Reports -->
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:6px;cursor:pointer;"
+            onmouseover="this.style.background='#f7f7f7'" onmouseout="this.style.background='transparent'">
+            <img src="https://www.figma.com/api/mcp/asset/0d3cbf64-72e7-4e97-aa4e-ecfe81458349.svg" style="height:18px;width:18px;object-fit:contain;opacity:.7;" alt="">
+            <span style="font-family:Overpass,sans-serif;font-size:14px;font-weight:500;color:#121212;">Reports</span>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Main content -->
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+        <!-- Top bar -->
+        <div style="height:60px;background:#fff;border-bottom:1px solid #e0e0e0;display:flex;align-items:center;padding:0 28px;gap:12px;">
+          <span style="font-family:Overpass,sans-serif;font-size:16px;font-weight:700;color:#121212;flex:1;">Dashboard</span>
+          <div style="width:32px;height:32px;border-radius:50%;background:#ebefff;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+            <span style="font-family:Overpass,sans-serif;font-size:13px;font-weight:700;color:#3257c8;">J</span>
+          </div>
+        </div>
+
+        <!-- Dashboard body -->
+        <div style="flex:1;padding:28px 32px;overflow:auto;display:flex;flex-direction:column;gap:20px;">
+
+          <!-- Success banner removed from inline flow — now a floating overlay (see #dash-success-banner below) -->
+
+          <!-- Stat cards -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+            <div style="background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px 24px;">
+              <div style="font-family:Overpass,sans-serif;font-size:12px;font-weight:600;color:#8c8c8c;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Active Locations</div>
+              <div style="font-family:Overpass,sans-serif;font-size:32px;font-weight:800;color:#121212;">142</div>
+            </div>
+            <div style="background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px 24px;">
+              <div style="font-family:Overpass,sans-serif;font-size:12px;font-weight:600;color:#8c8c8c;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Total Users</div>
+              <div style="font-family:Overpass,sans-serif;font-size:32px;font-weight:800;color:#121212;">2,481</div>
+            </div>
+            <div style="background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px 24px;">
+              <div style="font-family:Overpass,sans-serif;font-size:12px;font-weight:600;color:#8c8c8c;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">Reports This Month</div>
+              <div style="font-family:Overpass,sans-serif;font-size:32px;font-weight:800;color:#121212;">38</div>
+            </div>
+          </div>
+
+          <!-- Recent activity placeholder -->
+          <div style="background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:24px;">
+            <div style="font-family:Overpass,sans-serif;font-size:15px;font-weight:700;color:#121212;margin-bottom:16px;">Recent Activity</div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f7f7f7;">
+                <span style="font-family:Overpass,sans-serif;font-size:14px;color:#121212;">User <strong>alex@flashparking.com</strong> logged in</span>
+                <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">Just now</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f7f7f7;">
+                <span style="font-family:Overpass,sans-serif;font-size:14px;color:#121212;">Location <strong>Chicago - Wacker</strong> updated</span>
+                <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">5m ago</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;">
+                <span style="font-family:Overpass,sans-serif;font-size:14px;color:#121212;">Monthly report <strong>July 2026</strong> generated</span>
+                <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">2h ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /s-dash -->
+
+
+<!-- ══════════════════════════════════════════
+     SCREEN 5 — RECOVER PASSWORD
+══════════════════════════════════════════ -->
+<div class="screen" id="s-rp">
+  <div class="df">
+    <div class="df-bar">
+      <div class="df-dot" style="background:#FF5F57;"></div>
+      <div class="df-dot" style="background:#FEBC2E;"></div>
+      <div class="df-dot" style="background:#28C840;"></div>
+    </div>
+    <div style="width:1440px;min-height:1024px;position:relative;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+      <div style="position:absolute;top:0;left:0;width:1440px;height:180px;overflow:hidden;z-index:0;">
+        <img src="https://www.figma.com/api/mcp/asset/b40e817f-f8ad-4c5f-9a78-fc996e818e41.png" style="width:100%;height:100%;object-fit:cover;" alt="">
+      </div>
+      <div style="position:relative;z-index:1;width:432px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:64px 32px;box-shadow:0 1px 1.5px rgba(10,12,61,.12);display:flex;flex-direction:column;gap:32px;align-items:center;">
+
+  <!-- Flash logo -->
+  <img src="https://www.figma.com/api/mcp/asset/4fabd332-9617-41b1-9533-237dbc1701a6.svg" style="height:32px;width:188px;object-fit:contain;" alt="FLASH">
+
+  <!-- Title -->
+  <h2 style="margin:0;font-family:Overpass,sans-serif;font-size:20px;font-weight:700;color:#121212;text-align:center;">Forgot password?</h2>
+
+  <!-- Email input -->
+  <div style="width:100%;display:flex;flex-direction:column;gap:4px;">
+    <label style="font-family:Overpass,sans-serif;font-size:16px;font-weight:500;color:#121212;">We'll send a recovery link to</label>
+    <input id="rp-email-input" type="email" placeholder=""
+      oninput="toggleRpContinue(this)"
+      style="height:48px;border:1px solid #e0e0e0;border-radius:4px;padding:0 12px;font-family:Overpass,sans-serif;font-size:16px;color:#121212;outline:none;transition:border-color .15s;"
+      onfocus="this.style.borderColor='#3257c8'" onblur="this.style.borderColor='#e0e0e0'">
+  </div>
+
+  <!-- CTA group -->
+  <div style="width:100%;display:flex;flex-direction:column;gap:24px;align-items:center;">
+    <!-- Send recovery link — disabled until email typed -->
+    <button id="rp-send-btn" disabled
+      onclick="passEmailToRpConfirm();goScreen('s-rp-confirm',document.getElementById('tab-rp-confirm'))"
+      style="width:100%;height:48px;border:none;border-radius:8px;background:#e0e0e0;color:#8c8c8c;font-family:Overpass,sans-serif;font-size:16px;font-weight:500;cursor:not-allowed;transition:background .15s,color .15s;">
+      Send recovery link
+    </button>
+
+    <!-- Return to log in → Login entry (s-fill-email) -->
+    <button onclick="returnToLogin()"
+      style="background:none;border:none;padding:0;font-family:Overpass,sans-serif;font-size:16px;font-weight:600;color:#3257c8;cursor:pointer;text-decoration:underline;">
+      Return to log in
+    </button>
+  </div>
+
+  <!-- Contact Support -->
+  <div style="text-align:center;">
+    <a href="#" style="font-family:Overpass,sans-serif;font-size:14px;font-weight:600;color:#3257c8;text-decoration:underline;">Contact Support</a>
+  </div>
+
+</div>
+      <div style="position:absolute;bottom:8px;left:0;right:0;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;">
+  <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">© 2026 FlashParking. All Rights Reserved.</span>
+</div>
+    </div>
+  </div>
+</div><!-- /s-rp -->
+
+<!-- ══════════════════════════════════════════
+     SCREEN 6 — FLASH SIGN UP
+     Figma 7089:7586 — Sign up with email
+══════════════════════════════════════════ -->
+
+<div class="screen" id="s-fill-email">
+  <div class="df">
+    <div class="df-bar">
+      <div class="df-dot" style="background:#FF5F57;"></div>
+      <div class="df-dot" style="background:#FEBC2E;"></div>
+      <div class="df-dot" style="background:#28C840;"></div>
+    </div>
+    <div style="width:1440px;min-height:1024px;position:relative;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+      <div style="position:absolute;top:0;left:0;width:1440px;height:180px;overflow:hidden;z-index:0;">
+        <img src="https://www.figma.com/api/mcp/asset/263f2735-afe2-4464-8bbb-96948f8bf70e.png" style="width:100%;height:100%;object-fit:cover;" alt="">
+      </div>
+      <div style="position:relative;z-index:1;width:432px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:64px 32px;box-shadow:0 1px 1.5px rgba(10,12,61,.12);display:flex;flex-direction:column;gap:32px;align-items:center;">
+
+  <!-- Flash logo -->
+  <img src="https://www.figma.com/api/mcp/asset/48602257-52a9-4748-ac5c-cd2755c89ce9.svg" style="height:32px;width:188px;object-fit:contain;" alt="FLASH">
+
+  <!-- Title -->
+  <h2 style="margin:0;font-family:Overpass,sans-serif;font-size:20px;font-weight:700;color:#121212;text-align:center;">Log in to continue</h2>
+
+  <!-- Google -->
+  <button onclick="goScreen('s-dash',document.getElementById('tab-dash'));setTimeout(showDashBanner,50)"
+  style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border:1px solid #747775;border-radius:4px;background:#fff;cursor:pointer;font-family:Overpass,sans-serif;font-size:14px;font-weight:500;color:#1f1f1f;margin-bottom:20px;box-shadow:0 2px 6px rgba(10,12,61,.24);"
+  onmouseover="this.style.boxShadow='0 4px 12px rgba(10,12,61,.18)'"
+  onmouseout="this.style.boxShadow='0 2px 6px rgba(10,12,61,.24)'">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M19.6 10.227c0-.709-.064-1.39-.182-2.045H10v3.868h5.382a4.6 4.6 0 01-1.996 3.018v2.51h3.232c1.891-1.742 2.982-4.305 2.982-7.35z" fill="#4285F4"/><path d="M10 20c2.7 0 4.964-.895 6.618-2.423l-3.232-2.51c-.895.6-2.04.955-3.386.955-2.605 0-4.81-1.76-5.595-4.123H1.064v2.59A9.996 9.996 0 0010 20z" fill="#34A853"/><path d="M4.405 11.9A6.01 6.01 0 014.09 10c0-.663.114-1.306.314-1.9V5.51H1.064A9.996 9.996 0 000 10c0 1.614.386 3.14 1.064 4.49l3.34-2.59z" fill="#FBBC05"/><path d="M10 3.977c1.468 0 2.786.505 3.823 1.496l2.868-2.868C14.959.991 12.695 0 10 0A9.996 9.996 0 001.064 5.51l3.34 2.59C5.192 5.736 7.396 3.977 10 3.977z" fill="#EA4335"/></svg>
+  Continue with Google
+</button>
+
+  <!-- OR divider -->
+  <div style="width:100%;display:flex;align-items:center;gap:8px;">
+    <div style="flex:1;height:1px;background:#e0e0e0;"></div>
+    <span style="font-family:Overpass,sans-serif;font-size:16px;color:#8c8c8c;">or</span>
+    <div style="flex:1;height:1px;background:#e0e0e0;"></div>
+  </div>
+
+  <!-- Email section — pre-filled, always active CTA -->
+  <div style="width:100%;display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <label style="font-family:Overpass,sans-serif;font-size:16px;font-weight:500;color:#121212;">Email</label>
+      <div style="height:48px;border:1px solid #e0e0e0;border-radius:4px;padding:0 12px;display:flex;align-items:center;background:#fff;">
+        <span id="fill-email-display" style="font-family:Overpass,sans-serif;font-size:16px;color:#121212;"></span>
+      </div>
+    </div>
+
+    <!-- Always-active CTA → s-password -->
+    <button onclick="goScreen('s-password',document.getElementById('tab-password'))"
+      style="width:100%;height:48px;border:none;border-radius:8px;background:#3257c8;color:#fff;font-family:Overpass,sans-serif;font-size:16px;font-weight:500;cursor:pointer;box-shadow:0 1px 1.5px rgba(10,12,61,.12);">
+      Continue with email
+    </button>
+  </div>
+
+  <!-- T&C -->
+  <p style="margin:0;text-align:center;font-family:Overpass,sans-serif;font-size:14px;color:#424243;line-height:1.5;">
+  By continuing, you agree to Flash
+  <a href="https://www.flashparking.com/legal/terms-and-conditions/" target="_blank" rel="noopener" style="color:#3257c8;font-weight:600;text-decoration:underline;">Terms &amp; Conditions</a>
+</p>
+
+</div>
+      <div style="position:absolute;bottom:8px;left:0;right:0;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;">
+  <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">© 2026 FlashParking. All Rights Reserved.</span>
+</div>
+    </div>
+  </div>
+</div>
+<div class="screen" id="s-password">
+  <div class="df">
+    <div class="df-bar">
+      <div class="df-dot" style="background:#FF5F57;"></div>
+      <div class="df-dot" style="background:#FEBC2E;"></div>
+      <div class="df-dot" style="background:#28C840;"></div>
+    </div>
+    <div style="width:1440px;min-height:1024px;position:relative;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+      <div style="position:absolute;top:0;left:0;width:1440px;height:180px;overflow:hidden;z-index:0;">
+        <img src="https://www.figma.com/api/mcp/asset/257e8846-9dc4-4420-978f-c257ba04ff20.png" style="width:100%;height:100%;object-fit:cover;" alt="">
+      </div>
+      <div style="position:relative;z-index:1;width:432px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:64px 32px;box-shadow:0 1px 1.5px rgba(10,12,61,.12);display:flex;flex-direction:column;gap:32px;align-items:center;">
+
+  <!-- Flash logo -->
+  <img src="https://www.figma.com/api/mcp/asset/1fcc4984-c3e9-4340-b9b7-cc3ed982c95f.svg" style="height:32px;width:188px;object-fit:contain;" alt="FLASH">
+
+  <!-- Title -->
+  <h2 style="margin:0;font-family:Overpass,sans-serif;font-size:20px;font-weight:700;color:#121212;text-align:center;">Enter your password</h2>
+
+  <!-- Email field (read-only, labeled) -->
+  <div style="width:100%;display:flex;flex-direction:column;gap:4px;">
+    <label style="font-family:Overpass,sans-serif;font-size:16px;font-weight:500;color:#121212;">Email</label>
+    <div style="width:100%;height:48px;border:1px solid #e0e0e0;border-radius:4px;padding:0 12px;display:flex;align-items:center;background:#fff;box-sizing:border-box;">
+      <span id="password-email-display" style="font-family:Overpass,sans-serif;font-size:16px;color:#121212;">natalia.bonfil@flashparking.com</span>
+    </div>
+  </div>
+
+  <!-- Password field -->
+  <div style="width:100%;display:flex;flex-direction:column;gap:4px;">
+    <label style="font-family:Overpass,sans-serif;font-size:16px;font-weight:500;color:#121212;">Password</label>
+    <div style="position:relative;">
+      <input id="password-input" type="password" placeholder=""
+        oninput="togglePasswordContinue(this)"
+        style="width:100%;height:48px;border:1px solid #e0e0e0;border-radius:4px;padding:0 44px 0 12px;font-family:Overpass,sans-serif;font-size:16px;color:#121212;outline:none;box-sizing:border-box;transition:border-color .15s;"
+        onfocus="this.style.borderColor='#3257c8'" onblur="this.style.borderColor='#e0e0e0'">
+      <!-- Eye toggle -->
+      <button onclick="togglePasswordVisibility()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;padding:4px;cursor:pointer;display:flex;align-items:center;">
+        <img id="eye-icon" src="https://www.figma.com/api/mcp/asset/d4a1a099-936d-42d8-8832-4ed835ce1e2c.svg" style="width:20px;height:20px;opacity:.6;" alt="show/hide">
+      </button>
+    </div>
+  </div>
+
+  <!-- CTA group -->
+  <div style="width:100%;display:flex;flex-direction:column;gap:24px;">
+    <button id="password-continue-btn" disabled
+      onclick="goScreen('s-dash',document.getElementById('tab-dash'));setTimeout(showDashBanner,50)"
+      style="width:100%;height:48px;border:none;border-radius:8px;background:#e0e0e0;color:#8c8c8c;font-family:Overpass,sans-serif;font-size:16px;font-weight:500;cursor:not-allowed;box-shadow:0 1px 1.5px rgba(10,12,61,.12);transition:background .15s,color .15s;">
+      Continue with email
+    </button>
+
+    <!-- Forgot password link → s-rp -->
+    <div style="text-align:left;">
+      <button onclick="passEmailToRecovery();goScreen('s-rp',document.getElementById('tab-rp'))"
+        style="background:none;border:none;padding:0;font-family:Overpass,sans-serif;font-size:16px;font-weight:600;color:#3257c8;cursor:pointer;text-decoration:underline;">
+        Forgot password ?
+      </button>
+    </div>
+  </div>
+
+  <!-- T&C -->
+  <p style="margin:0;text-align:center;font-family:Overpass,sans-serif;font-size:14px;color:#424243;line-height:1.5;">
+  By continuing, you agree to Flash
+  <a href="https://www.flashparking.com/legal/terms-and-conditions/" target="_blank" rel="noopener" style="color:#3257c8;font-weight:600;text-decoration:underline;">Terms &amp; Conditions</a>
+</p>
+
+</div>
+      <div style="position:absolute;bottom:8px;left:0;right:0;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;">
+  <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">© 2026 FlashParking. All Rights Reserved.</span>
+</div>
+    </div>
+  </div>
+</div>
+<div class="screen" id="s-rp-confirm">
+  <div class="df">
+    <div class="df-bar">
+      <div class="df-dot" style="background:#FF5F57;"></div>
+      <div class="df-dot" style="background:#FEBC2E;"></div>
+      <div class="df-dot" style="background:#28C840;"></div>
+    </div>
+    <div style="width:1440px;min-height:1024px;position:relative;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+      <div style="position:absolute;top:0;left:0;width:1440px;height:180px;overflow:hidden;z-index:0;">
+        <img src="https://www.figma.com/api/mcp/asset/3bf17069-d87f-4e76-8e4b-877bbfa5a482.png" style="width:100%;height:100%;object-fit:cover;" alt="">
+      </div>
+      <div style="position:relative;z-index:1;width:432px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:64px 32px;box-shadow:0 1px 1.5px rgba(10,12,61,.12);display:flex;flex-direction:column;gap:32px;align-items:center;">
+
+  <!-- Flash logo -->
+  <img src="https://www.figma.com/api/mcp/asset/248bc254-6f4c-4682-8411-cab705330f26.svg" style="height:32px;width:188px;object-fit:contain;" alt="FLASH">
+
+  <!-- Title -->
+  <h2 style="margin:0;font-family:Overpass,sans-serif;font-size:20px;font-weight:700;color:#121212;text-align:center;">Forgot password?</h2>
+
+  <!-- Envelope illustration -->
+  <div style="width:160px;height:120px;position:relative;flex-shrink:0;">
+    <!-- Envelope body -->
+    <div style="position:absolute;left:10px;top:40px;width:140px;height:70px;background:#f5f2f0;border:1px solid #d1ccc7;border-radius:6px;"></div>
+    <!-- Letter sheet -->
+    <div style="position:absolute;left:24px;top:15px;width:112px;height:80px;">
+      <img src="https://www.figma.com/api/mcp/asset/32e57287-5327-4822-b043-dd9fa63d5a33.svg" style="width:100%;height:100%;object-fit:contain;" alt="">
+    </div>
+    <!-- Envelope flap -->
+    <div style="position:absolute;left:10px;top:55px;width:140px;height:55px;background:linear-gradient(180deg,rgba(255,85,94,.15) 0%,#f0edeb 35%,#e5e3e0 100%);border:1px solid #d1ccc7;border-radius:6px 6px 6px 6px;"></div>
+  </div>
+
+  <!-- Body text -->
+  <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+    <p style="font-family:Overpass,sans-serif;font-size:16px;color:#121212;margin:0;text-align:center;">We sent a recovery link to you at</p>
+    <p id="rp-confirm-email" style="font-family:Overpass,sans-serif;font-size:16px;font-weight:700;color:#121212;margin:0;text-align:center;">email@flashparking.com</p>
+    <p style="font-family:Overpass,sans-serif;font-size:16px;color:#121212;margin:0;text-align:center;">If you haven't received the email, check your promotional or spam folder</p>
+  </div>
+
+  <!-- CTA group -->
+  <div style="width:100%;display:flex;flex-direction:column;gap:24px;align-items:center;">
+    <button style="width:100%;height:48px;border:1px solid #8c8c8c;border-radius:8px;background:#fff;color:#121212;font-family:Overpass,sans-serif;font-size:16px;font-weight:500;cursor:pointer;box-shadow:0 1px 1.5px rgba(10,12,61,.12);">
+      Resend recovery link
+    </button>
+
+    <!-- Return to log in → Login entry (s-fill-email) -->
+    <button onclick="returnToLogin()"
+      style="background:none;border:none;padding:0;font-family:Overpass,sans-serif;font-size:16px;font-weight:600;color:#3257c8;cursor:pointer;text-decoration:underline;">
+      Return to log in
+    </button>
+  </div>
+
+</div>
+      <div style="position:absolute;bottom:8px;left:0;right:0;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;">
+  <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">© 2026 FlashParking. All Rights Reserved.</span>
+</div>
+    </div>
+  </div>
+</div>
+<div class="screen" id="s-signup">
+  <div class="df">
+    <div class="df-bar">
+      <div class="df-dot" style="background:#FF5F57;"></div>
+      <div class="df-dot" style="background:#FEBC2E;"></div>
+      <div class="df-dot" style="background:#28C840;"></div>
+    </div>
+    <div data-fp-w="1440" data-fp-h="1024" style="width:1440px;height:1024px;position:relative;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;">
+
+      <!-- Background image strip -->
+      <div style="position:absolute;top:0;left:0;width:1440px;height:180px;overflow:hidden;z-index:0;">
+        <img src="https://www.figma.com/api/mcp/asset/6b38c87c-41e1-4dd2-b11c-1d7c4db6d6ce.png" style="width:100%;height:100%;object-fit:cover;" alt="">
+      </div>
+
+      <!-- Sign Up card -->
+      <div style="position:relative;z-index:1;width:432px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:48px 40px 40px;box-shadow:0 4px 24px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:0;">
+
+        <!-- Flash logo -->
+        <div style="margin-bottom:24px;text-align:center;">
+          <img src="https://www.figma.com/api/mcp/asset/c30c8490-ff06-40d9-86a7-036100f93582.svg" style="height:32px;width:auto;object-fit:contain;" alt="FLASH">
+        </div>
+
+        <!-- Heading -->
+        <h1 style="margin:0 0 4px;text-align:center;font-family:Overpass,sans-serif;font-size:24px;font-weight:700;color:#121212;">Sign up with email</h1>
+
+        <!-- Log in link -->
+        <p style="margin:0 0 28px;text-align:center;font-family:Overpass,sans-serif;font-size:14px;color:#8c8c8c;">
+          Already have a Flash account?&nbsp;
+          <button onclick="goScreen('s-hub',document.getElementById('tab-hub'))"
+            style="background:none;border:none;padding:0;font-family:Overpass,sans-serif;font-size:14px;font-weight:600;color:#3257c8;cursor:pointer;text-decoration:underline;">Log in</button>
+        </p>
+
+        <!-- Email display (pre-filled from sign-in) -->
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">
+          <label style="font-family:Overpass,sans-serif;font-size:14px;font-weight:500;color:#121212;">Email</label>
+          <div style="height:44px;border:1px solid #e0e0e0;border-radius:6px;padding:0 14px;display:flex;align-items:center;background:#f7f7f7;">
+            <span id="signup-email-display" style="font-family:Overpass,sans-serif;font-size:15px;color:#8c8c8c;">jane.doer@flashparking.com</span>
+          </div>
+        </div>
+
+        <!-- Password field -->
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">
+          <label style="font-family:Overpass,sans-serif;font-size:14px;font-weight:500;color:#121212;">Password</label>
+          <input id="signup-pass" type="password" placeholder="Create a password"
+            oninput="toggleSignupContinue(this)"
+            style="height:44px;border:1px solid #e0e0e0;border-radius:6px;padding:0 14px;font-family:Overpass,sans-serif;font-size:15px;color:#121212;outline:none;transition:border-color .15s;"
+            onfocus="this.style.borderColor='#3257c8'" onblur="this.style.borderColor='#e0e0e0'">
+        </div>
+
+        <!-- Continue button (disabled until password entered) -->
+        <button id="signup-continue-btn" disabled
+          onclick="goScreen('s-dash',document.getElementById('tab-dash'));setTimeout(showDashBanner,50)"
+          style="width:100%;height:44px;border:none;border-radius:6px;background:#e0e0e0;color:#8c8c8c;font-family:Overpass,sans-serif;font-size:15px;font-weight:600;cursor:not-allowed;transition:background .15s,color .15s;margin-bottom:28px;">
+          Continue with email
+        </button>
+
+        <!-- T&C -->
+        <p style="margin:0;text-align:center;font-family:Overpass,sans-serif;font-size:14px;color:#424243;line-height:1.5;">
+  By continuing, you agree to Flash
+  <a href="https://www.flashparking.com/legal/terms-and-conditions/" target="_blank" rel="noopener" style="color:#3257c8;font-weight:600;text-decoration:underline;">Terms &amp; Conditions</a>
+</p>
+      </div>
+
+      <!-- Page footer -->
+      <div style="position:absolute;bottom:32px;left:0;right:0;text-align:center;">
+        <span style="font-family:Overpass,sans-serif;font-size:12px;color:#8c8c8c;">© 2026 FlashParking. All Rights Reserved.</span>
+      </div>
+    </div>
+  </div>
+</div><!-- /s-signup -->
+
+
+</div><!-- /main -->
+<div class="fmsg" id="fmsg"></div>
+
+<script>
+/* ── Active portal context ── */
+let activePortal = '';
+
+/* ── Screen navigation (ID-based) ── */
+function declineAndClose(){
+  flash('Session declined — closing...');
+  setTimeout(function(){
+    try{ window.close(); } catch(e){}
+    document.body.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#f5f5f5;font-family:Overpass,sans-serif;flex-direction:column;gap:16px;"><div style="width:56px;height:56px;border-radius:50%;background:#fff5f8;display:flex;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="28" height="28"><circle cx="12" cy="12" r="10" fill="#e04a62"/><path d="M15 9l-6 6M9 9l6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div><p style="font-size:20px;font-weight:700;color:#2e2e2d;margin:0;">Access Declined</p><p style="font-size:16px;color:#424243;margin:0;">You must accept the Terms &amp; Conditions to use FlashParking portals.</p><button onclick="location.reload()" style="margin-top:8px;padding:12px 24px;background:#3257c8;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:500;cursor:pointer;">Start over</button></div>`;
+  }, 800);
+}
+
+var FP_SCREEN_LABELS = {"s-signin": "Sign Up Entry", "s-hub": "Portal Hub", "s-login": "Login Entry", "s-tnc": "T&C Gate", "s-dash": "Dashboard", "s-rp": "Forgot Password", "s-fill-email": "Fill Email", "s-password": "Password", "s-rp-confirm": "Check Your Email", "s-signup": "Create Account"};
+function goScreen(id, btn){
+  document.querySelectorAll('.screen').forEach(function(s){
+    s.classList.remove('on');
+    s.style.display = 'none';
+    s.style.zIndex = '0';
+    s.style.pointerEvents = 'none';
+  });
+  var el = document.getElementById(id);
+  if(el){
+    el.classList.add('on');
+    el.style.display = 'block';
+    el.style.zIndex = '10';
+    el.style.pointerEvents = 'auto';
+  }
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); });
+  if(btn) btn.classList.add('on');
+  var lbl = document.getElementById('hud-screen-label');
+  if(lbl) lbl.textContent = FP_SCREEN_LABELS[id] || id;
+  fpScaleScreens();
+}
+function fpRestart(){
+  hideDashBanner();
+  goScreen('s-signin', document.getElementById('tab-signin'));
+}
+
+
+/* ── Hub: enter portal ── */
+function enterPortal(name){
+  goScreen('s-fill-email',document.getElementById('tab-fill-email'));
+  setLoginState('login');
+  flash('Entering '+name+' portal → redirecting to unified login…');
+}
+
+/* ── Login states ── */
+/* ── Sign-in continue (s-signin) ── */
+/* ── Sign Up Entry — enable CTA when email typed ── */
+function toggleSigninContinue(input) {
+  var btn = document.getElementById('signin-continue-btn');
+  if (!btn) return;
+  var hasVal = input.value.trim().length > 0;
+  btn.disabled = !hasVal;
+  btn.style.background = hasVal ? '#3257c8' : '#e0e0e0';
+  btn.style.color = hasVal ? '#fff' : '#8c8c8c';
+  btn.style.cursor = hasVal ? 'pointer' : 'not-allowed';
+}
+/* ── Pass email from entry to sign-up page ── */
+function passEmailToPassword() {
+  var emailEl = document.getElementById("signin-email");
+  var passDisplayEl = document.getElementById("password-email-display");
+  var fillDisplayEl = document.getElementById("fill-email-display");
+  var val = emailEl ? emailEl.value.trim() : "";
+  if (passDisplayEl) passDisplayEl.textContent = val;
+  if (fillDisplayEl) fillDisplayEl.textContent = val;
+  // reset password field
+  var pw = document.getElementById("password-input");
+  if (pw) { pw.value = ""; togglePasswordContinue(pw); }
+}
+function returnToLogin() {
+  var displayEl = document.getElementById("fill-email-display");
+  var passDisplayEl = document.getElementById("password-email-display");
+  if (displayEl) displayEl.textContent = "";
+  if (passDisplayEl) passDisplayEl.textContent = "";
+  goScreen("s-fill-email", document.getElementById("tab-fill-email"));
+}
+function passEmailToFillEmail() {
+  var emailEl = document.getElementById('signin-email');
+  var displayEl = document.getElementById('fill-email-display');
+  var passDisplayEl = document.getElementById('password-email-display');
+  var val = emailEl ? (emailEl.value.trim() || 'jane.doer@flashparking.com') : 'jane.doer@flashparking.com';
+  if (displayEl) displayEl.textContent = val;
+  if (passDisplayEl) passDisplayEl.textContent = val;
+}
+function togglePasswordContinue(input) {
+  var btn = document.getElementById('password-continue-btn');
+  if (!btn) return;
+  var hasVal = input.value.trim().length > 0;
+  btn.disabled = !hasVal;
+  btn.style.background = hasVal ? '#3257c8' : '#e0e0e0';
+  btn.style.color = hasVal ? '#fff' : '#8c8c8c';
+  btn.style.cursor = hasVal ? 'pointer' : 'not-allowed';
+}
+function togglePasswordVisibility() {
+  var input = document.getElementById('password-input');
+  if (!input) return;
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+function toggleRpContinue(input) {
+  var btn = document.getElementById('rp-send-btn');
+  if (!btn) return;
+  var hasVal = input.value.trim().length > 0;
+  btn.disabled = !hasVal;
+  btn.style.background = hasVal ? '#3257c8' : '#e0e0e0';
+  btn.style.color = hasVal ? '#fff' : '#8c8c8c';
+  btn.style.cursor = hasVal ? 'pointer' : 'not-allowed';
+}
+function passEmailToRecovery() {
+  var emailEl = document.getElementById('rp-email-input');
+  var fillEl = document.getElementById('fill-email-display');
+  var passEl = document.getElementById('password-email-display');
+  var val = (passEl && passEl.textContent.trim()) || (fillEl && fillEl.textContent.trim()) || '';
+  if (emailEl && val) emailEl.value = val;
+  toggleRpContinue({ value: val });
+}
+function passEmailToRpConfirm() {
+  var rpInput = document.getElementById('rp-email-input');
+  var confirmEl = document.getElementById('rp-confirm-email');
+  if (confirmEl && rpInput) confirmEl.textContent = rpInput.value.trim() || 'email@flashparking.com';
+}
+function passEmailToSignup() {
+  var emailEl = document.getElementById('signin-email');
+  var displayEl = document.getElementById('signup-email-display');
+  if (emailEl && displayEl) {
+    displayEl.textContent = emailEl.value.trim() || 'jane.doer@flashparking.com';
+  }
+  // Reset password field
+  var passEl = document.getElementById('signup-pass');
+  if (passEl) { passEl.value = ''; toggleSignupContinue(passEl); }
+}
+/* ── Sign Up page — enable CTA when password typed ── */
+function toggleSignupContinue(input) {
+  var btn = document.getElementById('signup-continue-btn');
+  if (!btn) return;
+  var hasVal = input.value.trim().length > 0;
+  btn.disabled = !hasVal;
+  btn.style.background = hasVal ? '#3257c8' : '#e0e0e0';
+  btn.style.color = hasVal ? '#fff' : '#8c8c8c';
+  btn.style.cursor = hasVal ? 'pointer' : 'not-allowed';
+}
+function goSigninContinue(){
+  var em=(document.getElementById('signin-email')||{value:''}).value.toLowerCase().trim();
+  goScreen('s-fill-email',document.getElementById('tab-fill-email'));
+  if(em.indexOf('@gmail.')!==-1||em.indexOf('@googlemail.')!==-1){
+    document.getElementById('login-gmail-email').textContent=em||'your.email@gmail.com';
+    setLoginState('gmail');
+  } else {
+    setLoginState('error');
+  }
+}
+/* ── Login entry continue (s-login) ── */
+function goLoginEmailContinue(){
+  var em=(document.getElementById('login-email')||{value:''}).value.toLowerCase().trim();
+  if(em.indexOf('@gmail.')!==-1||em.indexOf('@googlemail.')!==-1){
+    document.getElementById('login-gmail-email').textContent=em||'your.email@gmail.com';
+    setLoginState('gmail');
+  } else {
+    goToTnC();
+  }
+}
+/* ── Password strength ── */
+function updatePwdStrength(){
+  var v=document.getElementById('newpwd-input').value;
+  var bar=document.getElementById('pwd-strength-bar');
+  if(!bar)return;
+  bar.style.display=v.length?'flex':'none';
+  var score=Math.min(5,Math.ceil(v.length/3));
+  var colors=['#e04a62','#f59e0b','#f59e0b','#22c55e','#22c55e'];
+  for(var i=1;i<=5;i++){
+    var seg=document.getElementById('ps'+i);
+    if(seg) seg.style.background=i<=score?colors[score-1]:'#e0e0e0';
+  }
+}
+function setLoginState(st){
+  var ids=['st-login','st-google','st-login-gmail','st-login-error'];
+  ids.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.classList.remove('on');el.style.display='none';}
+  });
+  var target=st==='login'?'st-login':st==='google'?'st-google':st==='gmail'?'st-login-gmail':st==='error'?'st-login-error':'st-login';
+  var el=document.getElementById(target);
+  if(el){el.classList.add('on');el.style.display='flex';}
+  if(st==='google') flash('Redirected to Google OAuth — account picker loaded.');
+  if(st==='gmail') flash('Gmail account detected → showing Google sign-in redirect.');
+  if(st==='error') flash('Account already exists with this email. Login instead or reset password.');
+}
+
+/* ── T&C navigation ── */
+function goToTnC(){
+  goScreen('s-tnc', document.getElementById('tab-tnc'));
+  resetTnC();
+  flash('Auth complete → Pre-Token Lambda checks tc_version_accepted…');
+}
+
+/* ── T&C checkbox ── */
+function toggleTncCb(){
+  const cb=document.getElementById('tnc-cb');
+  const btn=document.getElementById('tnc-accept-btn');
+  const on=cb.classList.toggle('on');
+  btn.disabled=!on;
+  btn.style.opacity=on?'1':'.4';
+  btn.style.cursor=on?'pointer':'not-allowed';
+}
+
+function resetTnC(){
+  const cb=document.getElementById('tnc-cb');
+  const btn=document.getElementById('tnc-accept-btn');
+  cb.classList.remove('on');
+  btn.disabled=true;btn.style.opacity='.4';btn.style.cursor='not-allowed';
+  const hint=document.getElementById('scroll-hint');
+  if(hint) hint.style.opacity='1';
+  const scroll=document.getElementById('tnc-scroll');
+  if(scroll) scroll.scrollTop=0;
+}
+
+/* ── Accept T&C ── */
+function acceptTnC(){
+  goScreen('s-dash', document.getElementById('tab-dash'));
+  startBannerTimer();
+  flash('T&C accepted → Lambda writes tc_version_accepted, full token issued.');
+}
+
+/* ── Banner auto-dismiss (5s) ── */
+let bannerTimer;
+function startBannerTimer(){
+  const el=document.getElementById('conf-banner');
+  if(!el) return;
+  el.style.opacity='1';el.style.maxHeight='200px';el.style.display='';el.style.marginBottom='';el.style.padding='';
+  clearTimeout(bannerTimer);
+  bannerTimer=setTimeout(dismissBanner,5000);
+}
+function dismissBanner(){
+  const el=document.getElementById('conf-banner');
+  if(!el) return;
+  el.style.opacity='0';el.style.maxHeight='0';el.style.marginBottom='0';el.style.padding='0 16px';
+  setTimeout(()=>el.style.display='none',420);
+}
+
+/* ── Modal system ── */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',function(e){ if(e.target===this) this.classList.remove('open'); });
+});
+
+/* ── Recover password ── */
+function goToRecover(){
+  goScreen('s-rp', document.getElementById('tab-rp'));
+  setRpState('a');
+}
+function setRpState(st){
+  var ids=['st-rp-a','st-rp-error','st-rp-sent','st-rp-newpwd'];
+  ids.forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.classList.remove('on');el.style.display='none';}
+  });
+  var el=document.getElementById('st-rp-'+st);
+  if(el){el.classList.add('on');el.style.display='flex';}
+}
+function sendRecover(){
+  var emailEl=document.getElementById('rp-email')||document.getElementById('rp-error-email');
+  var em=emailEl?emailEl.value.trim():'';
+  if(!em||!em.match(/\.[a-zA-Z]{2,}$/)){
+    setRpState('error');
+    flash('Invalid email — must include a domain like .com');
+    return;
+  }
+  document.getElementById('rp-sent-email').textContent=em;
+  setRpState('sent');
+  flash('Recovery link sent to '+em);
+}
+function failRecover(){
+  setRpState('error');
+  flash('Cognito ForgotPassword API → email not found');
+}
+
+/* ── Support modal ── */
+function selectRadio(el){
+  el.closest('.modal-card').querySelectorAll('.radio-opt').forEach(r=>r.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectRadioNew(el){
+  const group = document.getElementById('support-radio-group') || el.parentElement;
+  group.querySelectorAll('.support-radio-opt').forEach(opt=>{
+    opt.classList.remove('support-radio-selected');
+    const c = opt.querySelector('.support-radio-circle');
+    if(c){ c.style.border='2px solid #8c8c8c'; c.innerHTML=''; }
+  });
+  el.classList.add('support-radio-selected');
+  const c = el.querySelector('.support-radio-circle');
+  if(c){ c.style.border='2px solid #3257c8'; c.innerHTML='<div style="width:10px;height:10px;border-radius:50%;background:#3257c8;"></div>'; }
+}
+function submitSupport(){
+  closeModal('modal-support');
+  flash('Request submitted — your team will follow up within 1 business day.');
+}
+
+/* ── Reset all ── */
+function resetAll(){
+  goScreen('s-signin', document.getElementById('tab-signin'));
+  activePortal='';
+  setLoginState('login');
+  resetTnC();
+  setRpState('a');
+  document.getElementById('rp-email').value='';
+  document.getElementById('rp-sent-email').textContent='';
+  document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));
+  clearTimeout(bannerTimer);
+  const cb2=document.getElementById('conf-banner');
+  if(cb2){cb2.style.display='';cb2.style.opacity='1';cb2.style.maxHeight='200px';cb2.style.marginBottom='';cb2.style.padding='';}
+  document.querySelectorAll('.radio-opt').forEach((r,i)=>r.classList.toggle('selected',i===2));
+  document.querySelectorAll('.support-radio-opt').forEach((r,i)=>{
+    const c=r.querySelector('.support-radio-circle');
+    if(i===2){r.classList.add('support-radio-selected');if(c){c.style.border='2px solid #3257c8';c.innerHTML='<div style="width:10px;height:10px;border-radius:50%;background:#3257c8;"></div>';}}
+    else{r.classList.remove('support-radio-selected');if(c){c.style.border='2px solid #8c8c8c';c.innerHTML='';}}
+  });
+  flash('Prototype reset to initial state.');
+}
+
+/* ── Toast ── */
+let ft;
+function flash(msg){
+  const el=document.getElementById('fmsg');
+  el.textContent='⚡ '+msg;
+  el.classList.add('on');
+  clearTimeout(ft);
+  ft=setTimeout(()=>el.classList.remove('on'),3500);
+}
+
+// ── Fullscreen scale ─────────────────────────────────────────────
+function fpScaleScreens(){
+  var vw = window.innerWidth;
+  var vh = window.innerHeight;
+  var activeScreen = document.querySelector('.screen.on');
+  if(!activeScreen) return;
+  var df = activeScreen.querySelector('.df');
+  if(!df) return;
+  var firstChild = df.querySelector('[style*="width:1440"]') || df.querySelector('div:not(.df-bar)');
+  var fw = 1440, fh = 1024;
+  if(firstChild){
+    var st = firstChild.getAttribute('style') || '';
+    var wm = st.match(/width:(\d+)px/);
+    var hm = st.match(/(?:min-)?height:(\d+)px/);
+    if(wm) fw = parseInt(wm[1]);
+    if(hm) fh = parseInt(hm[1]);
+  }
+  var scale = Math.min(vw / fw, vh / fh);
+  var sw = fw * scale;
+  var sh = fh * scale;
+  df.style.position = 'absolute';
+  df.style.width  = fw + 'px';
+  df.style.height = fh + 'px';
+  df.style.left   = Math.round((vw - sw) / 2) + 'px';
+  df.style.top    = Math.round((vh - sh) / 2) + 'px';
+  df.style.transform = 'scale(' + scale + ')';
+  df.style.transformOrigin = 'top left';
+  df.style.margin = '0';
+}
+window.addEventListener('resize', fpScaleScreens);
+document.querySelectorAll('.screen').forEach(function(s){
+  s.style.display = 'none';
+  s.style.zIndex = '0';
+  s.style.pointerEvents = 'none';
+});
+var _init = document.querySelector('.screen.on');
+if(_init){
+  _init.style.display = 'block';
+  _init.style.zIndex = '10';
+  _init.style.pointerEvents = 'auto';
+}
+fpScaleScreens();
+
+
+/* ── Dashboard sign-in banner ── */
+var _dashBannerTimer = null;
+function showDashBanner(){
+  var b = document.getElementById('dash-success-banner');
+  if(!b) return;
+  clearTimeout(_dashBannerTimer);
+  b.style.opacity = '1';
+  b.style.transform = 'translateY(0)';
+  b.style.pointerEvents = 'auto';
+  _dashBannerTimer = setTimeout(hideDashBanner, 5000);
+}
+function hideDashBanner(){
+  var b = document.getElementById('dash-success-banner');
+  if(!b) return;
+  b.style.opacity = '0';
+  b.style.transform = 'translateY(-8px)';
+  b.style.pointerEvents = 'none';
+  clearTimeout(_dashBannerTimer);
+}
+
+</script>
+
+<script>
+// Hydrate all hero/logo images
+(function(){
+  var heroSrc = '';
+  // Flash logo — permanent embed
+  var logoSrc = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALwAAAAgCAYAAACo7RKTAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAB2ZJREFUeAHtnE1T20YYx5+VxaSZyYud0nbaS8QHSOx8A/gEMZdOcqo59NjBHNsGkDGZTg8dzCdAXJr0FPoJcD4BhuQeXdorEJghTW1v/4+8JpR419aLwSb6zezIya5lIf139bxJglISZ//bUlFY9ELXLyZssr75un7z1+oMXTCFQiHLm3a7XRBC5PE5q5qjhvjdrZRy17KsBj43wAFdAcT9+/clDZ/K3t6eG+YLuDAOLsobXT8uxAwuQp1GjP1HJUcI2iEZiKgnGecukW2TELJ2o7q0QBcAzuc0BDyPNk2kPzYdmBx1XI/NV69eeRQTk+ZwfHNxfgP7drFZ1vVblJIY+8VSVhBtm8QuJj8PxM5IKcqHP6+UaYjwwpHP57ch1m2IqUgRxM7wRIHoNyCoN2jLNKakgk8QcZ026INp8HH/nRxZ2f/rzRJi+finpwUaAhA7my47alVPCgfNheh3aAxJBZ8Qh49Ky1jZi7p+ce0aWXfu9OrKUka+OHF/cShBlEm4TRFX9AEY1n6HSir4BGAnFUapaxji0+QX67pOrMBOs9ncoAQZstjHFtvUCZuNPfPY3rnaz5UkcFKJ1kxjpEWz2d9WG0eL1buGu8D08eLKWhJOLDuoELxjGsNOKNqf+FhH889HYfgOQR3zpYAJ+TBhs+jSMAoeJ20hCa/8qnLqpBrsdiloIfe7x6E9amZacxMtmwXUczw7scdLq40bK082KQa4bsU+Qyq7u7uuaQAmgE+dEGUdrabCmUUc+7Lu+MeB1KSJgfVZsLI7un4paT33zKt1/51z3YN/M80ZEvq7pmzLWlwnVsXXtYQNETN8B0DzMFGmEBKew2/4NIakgo8IO6mw20vaAZIauT+8j0KOEL0vSZrMlsCJ3XfdYdnfsc1LJfwLT5olQSr4CMBun+7npMKUmdV13qouedhUdP1sMtjNjDZTOwAmUWdhnnxHnyip4EOinFRjRIWd1NxzzzeNubm66FLHPtYxffSkGinBwyUBpn7Y+B6SURscp6dPDJtSBmYgJxUrd9dJ7UfTbs3Cid0xOIEunFg/rBMLG3sLojZOFvxmiRsSSD7s8QY+vxyFuhkcy20VIYoE/u7bpn7Rp66hjpPgUwxardbm69ev6xSSUaylOXxcWoMjqi0FCJzUHna7iWP3aUG22qZyhAPbth9cd3/0KQS4ruwsz1MEeAJg08D5f5nJZOoqYpMYF1S/1ZOhF49FLQYaNcErJ9U1DPGzz70pisDbxZWSkEJrJnFEBNGdBxzloQHhMCLOPdfPxDZb1B1gk+8cSYj/MgWfmjSDw7a7p+tsn3NC337/Q6l1dERaLERxlOnDTuzx4iqv8Npw4kTL4ti6RwPCZglEPwOhuhRxpe+iJg3X5axxNSKEvz6u5cLpCj8EjpAxle/el9t//c1GZe9BiMXDBHrQz7lNAj6XuA5rqloyCXx1/n2KwGWu8GmUJmGOl6rzSK+WO8ViOf1A2OzsALMjTEOGhYm4+SxE2k0abcUs9wgK01T2dazoV0tTpw9PwEQirtM7TgQOaLN9mlkV2SyJZpPkwaHuK44qKZ6lC0CtyJ5qpMKSLF6udc+HrJfh77GD7lKCJKC5gslv6VdLs5nW0gzGies6rZb8KFlkTU5S+5/3JE9Oen9RUpEd4tvPPW0ialhw/JE3aFvd/1OFZ0UI7+EANTPsG7iUIHE1p5540go+NWkSooXMqE4g1ldfEmUsff0MRMPZWxoB2C/a29src80MGbLBiuy4Ja9SwSdA4KQaVhUxMeFJ2TbWnghBLziLSyOEKjIzJr2QZ0kF/ynRdVJ1/SqGHpQIIyqjLxpL0InFbX0+TrbyLJx8pCtEKvgYsN0u21TT9XfEnpnpJoyQha1JQeuGXTqq5DgW+N0iR1Hu3btXophgX8YJiEysT2NEKviIdJxUe9s0pi3lQu5cSUDumVdGDF5ba8Mlx/uPS6HKEzQ43bcMsPCjrPjqO/2SVgPVDY0KY5tp5RUMF5PiAEFwXfccRSBwUskYxajcWl3c6tUB02bWVIQmJK3Bnm8gKVWn+ATCx/mifD4fvFsGq3JDRWh6wvF1jCuhzZPpLQwIIY5bxjUtLYgAl+2anFSs4Fs3q0H5b084uwpBzynR995Fx4lNNBOr3i3DYUe287tFYucF6/R7HvbDMYoLD6XGJTVpQhI4qYbYM9vt/Owq9YFX775OrIToh5iJ5QQNT4JzzRnw65VRLe0wkQo+BIGTKg2JFkEHZ53UfvR1YgUVrOsU+iEQTLr1IT9zuhnludhRIBX8gJw6qYbX6PGzqrmQdet0DRPI5MRKKod1YrHycq0Mx/0rSQpf1d8sQOwlGlNSwQ9Is5nZ6HO7r6hnVUOR8zyumpw1vclAObHTFAKum+FV+MxbBuoUESV0njxT2GeNxhibK+gM/ZfmgfMFQ7Qg0gMVIRj477Nt22iXh30i6SyBE1ssTdFnhjeFvYt+LfgtA9h4Z16VPa1e5eFww0Q+/d0zL99qqNdl15O21YepOeybJ6Sn6/8PTyW14RP9hoIAAAAASUVORK5CYII=';
+  // Hero from hub (permanent embed)
+  var heroRefEl = document.getElementById('hero-ref-img') ||
+    Array.from(document.querySelectorAll('#s-hub img')).find(function(img){
+      return (img.getAttribute('src')||'').startsWith('data:image/jpeg');
+    });
+  if(heroRefEl) heroSrc = heroRefEl.getAttribute('src') || '';
+  // Apply to all data-hero and data-logo placeholders
+  if(heroSrc){
+    document.querySelectorAll('[data-hero]').forEach(function(img){ img.src = heroSrc; });
+  }
+  if(logoSrc){
+    document.querySelectorAll('[data-logo]').forEach(function(img){ img.src = logoSrc; });
+  }
+})();
+</script>
+
+<!-- Floating prototype HUD -->
+<div id="fp-hud">
+  <span class="hud-dot"></span>
+  <span class="hud-label" id="hud-screen-label">Sign Up Entry</span>
+  <span class="hud-divider"></span>
+  <button class="hud-restart" onclick="fpRestart()">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7 1.5A5.5 5.5 0 1 1 2.2 4.5" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M1.5 1.5V4.5H4.5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Restart
+  </button>
+</div>
+
+</body>
+</html>
